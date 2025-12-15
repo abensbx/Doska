@@ -1,0 +1,70 @@
+{% extends 'admin_base.html' %}
+{% block title %}Логи{% endblock %}
+
+{% block body %}
+<h1 class="page-title">Логи действий</h1>
+
+<div class="filters-bar">
+    <select class="form-control" onchange="filterByAction(this.value)">
+        <option value="">Все действия</option>
+        <option value="approve_listing">Одобрение</option>
+        <option value="reject_listing">Отклонение</option>
+        <option value="toggle_active">Блокировка</option>
+        <option value="toggle_admin">Админ права</option>
+    </select>
+    <select class="form-control" onchange="filterByAdmin(this.value)">
+        <option value="">Все админы</option>
+        {% for admin in admins %}
+        <option value="{{ admin.id }}">{{ admin.email }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Админ</th>
+            <th>Действие</th>
+            <th>Пользователь</th>
+            <th>Объявление</th>
+            <th>Детали</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.created_at|date:"d.m.Y H:i" }}</td>
+            <td>{% if log.admin %}{{ log.admin.email|truncatechars:20 }}{% else %}-{% endif %}</td>
+            <td>
+                <span class="status-badge {% if 'approve' in log.action_type %}active{% elif 'reject' in log.action_type or 'block' in log.action_type %}rejected{% else %}new{% endif %}">
+                    {{ log.action_type }}
+                </span>
+            </td>
+            <td>{% if log.user %}{{ log.user.email|truncatechars:20 }}{% else %}-{% endif %}</td>
+            <td>{% if log.listing %}#{{ log.listing.id }}{% else %}-{% endif %}</td>
+            <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">
+                {{ log.details|default:"-" }}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align: center; padding: 40px; color: #666;">Логов не найдено</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+function filterByAction(action) {
+    const url = new URL(window.location);
+    if (action) url.searchParams.set('action', action);
+    else url.searchParams.delete('action');
+    window.location.href = url;
+}
+function filterByAdmin(admin) {
+    const url = new URL(window.location);
+    if (admin) url.searchParams.set('admin', admin);
+    else url.searchParams.delete('admin');
+    window.location.href = url;
+}
+</script>
+{% endblock %}

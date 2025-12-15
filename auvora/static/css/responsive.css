@@ -1,0 +1,542 @@
+/* ===== АДАПТИВНЫЕ СТИЛИ ===== */
+
+/* Слайдер - адаптация */
+.slider-container {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.slider-container a {
+    display: block;
+    min-width: 100%;
+}
+
+.slider-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* Категории - исправление обрезки */
+.categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+    margin: 30px 0;
+}
+
+.category-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: 2px solid #e0e0e0;
+    position: relative;
+    overflow: visible; /* Исправление обрезки */
+}
+
+.category-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    border-color: #007bff;
+}
+
+.category-card .foto-category {
+    width: 60px;
+    height: 60px;
+    transition: transform 0.3s ease;
+}
+
+.category-card:hover .foto-category {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.category-card p {
+    margin: 0;
+    font-weight: 600;
+    text-align: center;
+    color: #333;
+}
+
+/* Профиль - современный дизайн */
+.profile-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.profile-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    padding: 40px;
+    color: white;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.profile-header-content {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.profile-avatar-wrapper {
+    flex-shrink: 0;
+}
+
+.profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 5px solid white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    object-fit: cover;
+}
+
+.profile-info {
+    flex: 1;
+}
+
+.profile-name {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+}
+
+.profile-username {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    opacity: 0.9;
+}
+
+.profile-rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+}
+
+.profile-rating-star {
+    color: #ffc107;
+    font-size: 1.5rem;
+}
+
+.profile-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.profile-stat-card {
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+}
+
+.profile-stat-number {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.profile-stat-label {
+    display: block;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.profile-btn {
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+}
+
+.profile-btn-primary {
+    background: white;
+    color: #667eea;
+}
+
+.profile-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255,255,255,0.3);
+}
+
+.profile-btn-secondary {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 2px solid white;
+}
+
+.profile-btn-secondary:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+/* Вкладки профиля */
+.profile-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #e0e0e0;
+    overflow-x: auto;
+}
+
+.profile-tab {
+    padding: 15px 25px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    font-weight: 600;
+    color: #666;
+    transition: all 0.3s;
+    white-space: nowrap;
+}
+
+.profile-tab.active {
+    color: #667eea;
+    border-bottom-color: #667eea;
+}
+
+.profile-tab:hover {
+    color: #667eea;
+}
+
+.profile-tab-content {
+    display: none;
+}
+
+.profile-tab-content.active {
+    display: block;
+}
+
+/* Контейнеры с темным фоном */
+.content-container {
+    background: #2a2a2a;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.content-container h2 {
+    color: #fff;
+    margin-bottom: 20px;
+}
+
+.content-container p {
+    color: #ccc;
+}
+
+/* ===== МЕДИА-ЗАПРОСЫ ===== */
+
+/* Планшеты и маленькие ноутбуки */
+@media (max-width: 1024px) {
+    .categories-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 12px;
+    }
+
+    .profile-header {
+        padding: 30px;
+    }
+
+    .profile-header-content {
+        gap: 20px;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+    }
+
+    .profile-name {
+        font-size: 1.6rem;
+    }
+
+    .profile-stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+}
+
+/* Мобильные устройства */
+@media (max-width: 768px) {
+    .slider-container {
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .categories-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 10px;
+    }
+
+    .category-card {
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .category-card .foto-category {
+        width: 50px;
+        height: 50px;
+    }
+
+    .category-card p {
+        font-size: 0.9rem;
+    }
+
+    /* Профиль на мобильных */
+    .profile-container {
+        padding: 15px;
+    }
+
+    .profile-header {
+        padding: 25px 20px;
+        border-radius: 12px;
+    }
+
+    .profile-header-content {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 20px;
+    }
+
+    .profile-avatar {
+        width: 90px;
+        height: 90px;
+    }
+
+    .profile-name {
+        font-size: 1.4rem;
+    }
+
+    .profile-username {
+        justify-content: center;
+    }
+
+    .profile-rating {
+        justify-content: center;
+    }
+
+    .profile-stats-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .profile-stat-card {
+        padding: 12px;
+    }
+
+    .profile-stat-number {
+        font-size: 1.5rem;
+    }
+
+    .profile-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .profile-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .profile-tabs {
+        gap: 5px;
+        padding-bottom: 0;
+    }
+
+    .profile-tab {
+        padding: 12px 15px;
+        font-size: 0.9rem;
+    }
+
+    .content-container {
+        padding: 20px 15px;
+        border-radius: 8px;
+    }
+
+    /* Карточки объявлений на мобильных */
+    .listings-container {
+        grid-template-columns: 1fr;
+    }
+
+    .listing-card {
+        display: flex;
+        flex-direction: row;
+        gap: 15px;
+    }
+
+    .listing-card-image {
+        width: 120px;
+        height: 120px;
+        flex-shrink: 0;
+    }
+
+    .listing-card-content {
+        flex: 1;
+    }
+}
+
+/* Маленькие мобильные */
+@media (max-width: 480px) {
+    .categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .category-card {
+        padding: 12px;
+    }
+
+    .category-card .foto-category {
+        width: 40px;
+        height: 40px;
+    }
+
+    .category-card p {
+        font-size: 0.8rem;
+    }
+
+    .profile-header {
+        padding: 20px 15px;
+    }
+
+    .profile-name {
+        font-size: 1.2rem;
+    }
+
+    .profile-stat-number {
+        font-size: 1.3rem;
+    }
+
+    .profile-stat-label {
+        font-size: 0.8rem;
+    }
+
+    .profile-tab {
+        padding: 10px 12px;
+        font-size: 0.85rem;
+    }
+
+    .listing-card {
+        flex-direction: column;
+    }
+
+    .listing-card-image {
+        width: 100%;
+        height: 200px;
+    }
+}
+
+/* Горизонтальная ориентация на мобильных */
+@media (max-width: 768px) and (orientation: landscape) {
+    .profile-header-content {
+        flex-direction: row;
+        text-align: left;
+    }
+
+    .profile-username,
+    .profile-rating {
+        justify-content: flex-start;
+    }
+
+    .profile-stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Улучшения для сенсорных устройств */
+@media (hover: none) and (pointer: coarse) {
+    .category-card:active {
+        transform: scale(0.95);
+    }
+
+    .profile-btn:active {
+        transform: scale(0.98);
+    }
+
+    .profile-tab:active {
+        background: rgba(102, 126, 234, 0.1);
+    }
+
+    /* Увеличиваем области нажатия */
+    .profile-tab {
+        min-height: 48px;
+    }
+
+    .profile-btn {
+        min-height: 48px;
+    }
+}
+
+/* Темная тема (опционально) */
+@media (prefers-color-scheme: dark) {
+    .content-container {
+        background: #1a1a1a;
+        border: 1px solid #333;
+    }
+
+    .category-card {
+        background: #2a2a2a;
+        border-color: #444;
+        color: #fff;
+    }
+
+    .category-card:hover {
+        background: #333;
+        border-color: #667eea;
+    }
+
+    .profile-tab {
+        color: #ccc;
+    }
+
+    .profile-tab.active {
+        color: #667eea;
+    }
+}
+
+/* Печать */
+@media print {
+    .profile-header {
+        background: white;
+        color: black;
+        box-shadow: none;
+    }
+
+    .profile-actions,
+    .profile-tabs,
+    .share-btn {
+        display: none;
+    }
+
+    .profile-tab-content {
+        display: block !important;
+    }
+}

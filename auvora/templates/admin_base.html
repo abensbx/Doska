@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <title>{% block title %}Админ-панель{% endblock %} | Doska</title>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="admin-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'admin-home' %}" class="sidebar-logo">
+                <i class="bi bi-shield-check"></i>
+                <span>Doska</span>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{% url 'admin-home' %}" class="nav-link"><i class="bi bi-grid-1x2"></i><span>Дашборд</span></a>
+            <a href="{% url 'admin-listings' %}" class="nav-link"><i class="bi bi-file-text"></i><span>Объявления</span></a>
+            <a href="{% url 'admin-user' %}" class="nav-link"><i class="bi bi-people"></i><span>Пользователи</span></a>
+            <a href="{% url 'admin-complaints' %}" class="nav-link"><i class="bi bi-flag"></i><span>Жалобы</span></a>
+            <a href="{% url 'admin-categories' %}" class="nav-link"><i class="bi bi-grid-3x3"></i><span>Категории</span></a>
+            <a href="{% url 'admin-cities' %}" class="nav-link"><i class="bi bi-geo-alt"></i><span>Города</span></a>
+            <a href="{% url 'admin-logs' %}" class="nav-link"><i class="bi bi-journal-text"></i><span>Логи</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="{% url 'profile' id=request.user.id %}" class="nav-link"><i class="bi bi-box-arrow-left"></i><span>Выйти</span></a>
+        </div>
+    </aside>
+    <main class="admin-main">
+        <header class="admin-header">
+            <div class="header-search">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Поиск..." id="globalSearch">
+            </div>
+            <div class="header-user">
+                <span>{{ request.user.email }}</span>
+                <i class="bi bi-person-circle"></i>
+            </div>
+        </header>
+        <div class="admin-content">{% block body %}{% endblock %}</div>
+    </main>
+</div>
+
+{% if messages %}
+<div class="admin-toasts">
+    {% for message in messages %}
+    <div class="admin-toast {% if message.tags %}{{ message.tags }}{% endif %}">
+        <div class="toast-icon">
+            {% if message.tags == 'success' %}
+            <i class="bi bi-check"></i>
+            {% elif message.tags == 'error' %}
+            <i class="bi bi-x"></i>
+            {% elif message.tags == 'warning' %}
+            <i class="bi bi-exclamation"></i>
+            {% else %}
+            <i class="bi bi-info"></i>
+            {% endif %}
+        </div>
+        <div class="toast-content">{{ message }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-box">
+        <div class="modal-icon" id="modalIcon">
+            <i class="bi bi-exclamation-triangle"></i>
+        </div>
+        <h3 class="modal-title" id="modalTitle">Подтверждение</h3>
+        <p class="modal-text" id="modalText">Вы уверены?</p>
+        <div class="modal-input-wrap" id="modalInputWrap" style="display: none;">
+            <input type="text" class="modal-input" id="modalInput" placeholder="">
+        </div>
+        <div class="modal-actions">
+            <button class="modal-btn modal-btn-cancel" onclick="closeModal()">Отмена</button>
+            <button class="modal-btn modal-btn-confirm" id="modalConfirmBtn">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/admin.js' %}"></script>
+<script>
+document.querySelectorAll('.admin-toast').forEach((toast, index) => {
+    setTimeout(() => {
+        toast.style.animation = 'toastOut 0.4s cubic-bezier(0.6, -0.28, 0.735, 0.045) forwards';
+        setTimeout(() => toast.remove(), 400);
+    }, 3000 + (index * 200));
+});
+
+let modalCallback = null;
+
+function showModal(options) {
+    const modal = document.getElementById('confirmModal');
+    const icon = document.getElementById('modalIcon');
+    const title = document.getElementById('modalTitle');
+    const text = document.getElementById('modalText');
+    const inputWrap = document.getElementById('modalInputWrap');
+    const input = document.getElementById('modalInput');
+    const confirmBtn = document.getElementById('modalConfirmBtn');
+    
+    title.textContent = options.title || 'Подтверждение';
+    text.textContent = options.text || 'Вы уверены?';
+    
+    if (options.type === 'danger') {
+        icon.innerHTML = '<i class="bi bi-exclamation-triangle"></i>';
+        icon.className = 'modal-icon danger';
+        confirmBtn.className = 'modal-btn modal-btn-danger';
+    } else if (options.type === 'warning') {
+        icon.innerHTML = '<i class="bi bi-question-circle"></i>';
+        icon.className = 'modal-icon warning';
+        confirmBtn.className = 'modal-btn modal-btn-warning';
+    } else {
+        icon.innerHTML = '<i class="bi bi-info-circle"></i>';
+        icon.className = 'modal-icon info';
+        confirmBtn.className = 'modal-btn modal-btn-confirm';
+    }
+    
+    if (options.input) {
+        inputWrap.style.display = 'block';
+        input.placeholder = options.inputPlaceholder || '';
+        input.value = '';
+    } else {
+        inputWrap.style.display = 'none';
+    }
+    
+    confirmBtn.textContent = options.confirmText || 'Подтвердить';
+    modalCallback = options.onConfirm;
+    
+    modal.classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('confirmModal').classList.remove('active');
+    modalCallback = null;
+}
+
+document.getElementById('modalConfirmBtn').addEventListener('click', function() {
+    if (modalCallback) {
+        const input = document.getElementById('modalInput');
+        const inputWrap = document.getElementById('modalInputWrap');
+        const value = inputWrap.style.display !== 'none' ? input.value : true;
+        modalCallback(value);
+    }
+    closeModal();
+});
+
+document.getElementById('confirmModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+});
+</script>
+</body>
+</html>

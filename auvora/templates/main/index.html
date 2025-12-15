@@ -1,0 +1,431 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}
+Doska | Сайт по размещению объявлений
+{% endblock %}
+
+{% block style %}
+<style>
+    /* CSS-only Banner Slider */
+    .banner-slider {
+        position: relative;
+        width: 100%;
+        border-radius: 20px;
+        margin-bottom: 40px;
+        box-shadow: var(--default-shadow);
+        overflow: hidden;
+    }
+    
+    .banner-slides {
+        display: flex;
+        width: 200%;
+        animation: slideAuto 8s infinite;
+    }
+    
+    .banner-slides:hover {
+        animation-play-state: paused;
+    }
+    
+    .banner-slide {
+        width: 50%;
+        flex-shrink: 0;
+    }
+    
+    .banner-slide img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 20px;
+    }
+    
+    @keyframes slideAuto {
+        0%, 40% { transform: translateX(0); }
+        50%, 90% { transform: translateX(-50%); }
+        100% { transform: translateX(0); }
+    }
+    
+    .title-index {
+        color: var(--light-text);
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        margin-top: 20px;
+    }
+
+    .listings-container {
+        display: grid;
+        margin-bottom: 70px;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 16px;
+    }
+
+    .listing {
+        display: flex;
+        flex-direction: column;
+        border-radius: 16px;
+        background: var(--container-bg);
+        border: 2px solid var(--default-border);
+        transition: all 0.3s;
+        overflow: hidden;
+    }
+
+    .listing:hover {
+        border-color: var(--color-icon);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .listing-foto {
+        width: 100%;
+        aspect-ratio: 1;
+        overflow: hidden;
+        background: var(--default-hover);
+    }
+    
+    .listing-foto a {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+    
+    .listing-foto img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+
+    .listing:hover .listing-foto img {
+        transform: scale(1.05);
+    }
+
+    .listing-info {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .listing-title {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--light-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-decoration: none;
+        display: block;
+    }
+
+    .listing-title:hover {
+        color: var(--color-icon);
+    }
+
+    .listing-price {
+        font-weight: 600;
+        font-size: 18px;
+        color: var(--color-icon);
+        margin: 4px 0;
+    }
+
+    .listing-location {
+        font-size: 12px;
+        color: var(--default-text);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .listing-location svg {
+        width: 14px;
+        height: 14px;
+        fill: var(--default-text);
+    }
+
+    .listing-actions {
+        display: flex;
+        gap: 8px;
+        padding: 0 12px 12px;
+    }
+
+    .listing-action-btn {
+        flex: 1;
+        height: 36px;
+        border-radius: 10px;
+        border: none;
+        background: var(--default-hover);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.3s;
+        text-decoration: none;
+        font-size: 12px;
+        color: var(--light-text);
+        font-family: inherit;
+    }
+
+    .listing-action-btn:hover {
+        background: var(--button-color);
+    }
+
+    .listing-action-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: var(--light-text);
+    }
+
+    .listing-action-btn:hover svg {
+        fill: white;
+    }
+
+    .listing-action-btn:hover {
+        color: white;
+    }
+
+    .favorite-btn.active {
+        background: var(--button-color);
+    }
+
+    .favorite-btn.active svg {
+        fill: white;
+    }
+
+    .categories-section {
+        margin-bottom: 40px;
+    }
+    
+    .categories-title {
+        color: var(--light-text);
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 12px;
+    }
+
+    .category-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        background: var(--container-bg);
+        border: 2px solid var(--default-border);
+        border-radius: 14px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .category-card:hover {
+        border-color: var(--color-icon);
+        background: var(--default-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .category-icon {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+    }
+
+    .category-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .category-card span {
+        color: var(--light-text);
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+    
+    @media (max-width: 1400px) {
+        .listings-container {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+    
+    @media (max-width: 1000px) {
+        .listings-container {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        .categories-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    
+    @media (max-width: 720px) {
+        .listings-container {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .title-index, .categories-title {
+            font-size: 22px;
+        }
+        .banner-slider {
+            border-radius: 14px;
+            margin-bottom: 24px;
+        }
+        .banner-slide img {
+            border-radius: 14px;
+        }
+        .categories-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (max-width: 500px) {
+        .listings-container {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .listing {
+            border-radius: 12px;
+        }
+        .listing-info {
+            padding: 10px;
+        }
+        .listing-title {
+            font-size: 13px;
+        }
+        .listing-price {
+            font-size: 15px;
+        }
+        .listing-location {
+            font-size: 11px;
+        }
+        .listing-actions {
+            padding: 0 10px 10px;
+            gap: 6px;
+        }
+        .listing-action-btn {
+            height: 32px;
+            font-size: 11px;
+            border-radius: 8px;
+        }
+        .listing-action-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+        .title-index, .categories-title {
+            font-size: 18px;
+            margin-bottom: 14px;
+        }
+        .banner-slider {
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .banner-slide img {
+            border-radius: 12px;
+        }
+        .category-card {
+            padding: 12px;
+            gap: 10px;
+        }
+        .category-icon {
+            width: 32px;
+            height: 32px;
+        }
+        .category-card span {
+            font-size: 0.85rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<!-- CSS-only Banner Slider -->
+<div class="banner-slider">
+    <div class="banner-slides">
+        <a href="{% url 'home' %}" class="banner-slide">
+            <img src="{% static 'img/banner1.png' %}" alt="Баннер 1">
+        </a>
+        <a href="{% url 'home' %}" class="banner-slide">
+            <img src="{% static 'img/banner2.png' %}" alt="Баннер 2">
+        </a>
+    </div>
+</div>
+
+<div class="categories-section">
+    <h1 class="categories-title">Категории</h1>
+    <div class="categories-grid">
+        {% for c in categories %}
+        <a href="{% url 'catalog' id=c.id %}" class="category-card">
+            <div class="category-icon">
+                <img src="/media/{{ c.image }}" alt="{{ c.name }}">
+            </div>
+            <span>{{ c.name }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<h1 class="title-index">Недавние объявления</h1>
+<div class="listings-container">
+    {% for l in listings %}
+    <div class="listing">
+        <div class="listing-foto">
+            <a href="{{ l.get_absolute_url }}">
+                <img src="/media/{{ l.preview }}" alt="{{ l.title }}">
+            </a>
+        </div>
+        <div class="listing-info">
+            <a href="{{ l.get_absolute_url }}" class="listing-title">{{ l.title }}</a>
+            <div class="listing-price">{% if l.price %}{{ l.price|floatformat:"0" }} ₽{% else %}Договорная{% endif %}</div>
+            <div class="listing-location">
+                <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                {{ l.city.name|default:"Не указан" }}
+            </div>
+        </div>
+        <div class="listing-actions">
+            <a href="{% url 'chat' listing_id=l.id %}" class="listing-action-btn">
+                <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+                Написать
+            </a>
+            <button class="listing-action-btn favorite-btn{% if l.id in favorite_ids %} active{% endif %}" data-listing-id="{{ l.id }}" onclick="toggleFavorite(this)">
+                <svg viewBox="0 0 24 24" class="favorite-icon"><path d="{% if l.id in favorite_ids %}M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z{% else %}M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z{% endif %}"/></svg>
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function toggleFavorite(btn) {
+    const listingId = btn.dataset.listingId;
+    const icon = btn.querySelector('.favorite-icon path');
+    
+    fetch(`/favorite/${listingId}/toggle/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            if (data.is_favorite) {
+                icon.setAttribute('d', 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z');
+                btn.classList.add('active');
+            } else {
+                icon.setAttribute('d', 'M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z');
+                btn.classList.remove('active');
+            }
+        } else {
+            // Если не авторизован - редирект на авторизацию
+            window.location.href = '{% url "auth" %}';
+        }
+    })
+    .catch(() => {
+        window.location.href = '{% url "auth" %}';
+    });
+}
+</script>
+{% endblock %}

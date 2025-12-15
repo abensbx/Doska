@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="{% static 'img/icon.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <title>{% block title %}{% endblock %}</title>
+    {% block style %}{% endblock %}
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="bar-wrapper" id="sidebar">
+        <div class="sidebar">
+            <div class="logo-item">
+                <a href="{% url 'home' %}">
+                    <img src="{% static 'img/logo.svg' %}" alt="Logo">
+                </a>
+            </div>
+            <h1><a href="{% url 'home' %}">Doska</a></h1>
+            <div class="nav-wrapper">
+                <div class="nav-item nav-item-mobile">
+                    <div class="icon-wrapper">
+                        <a href="{% url 'home' %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="31" height="30" viewBox="0 0 31 30" fill="none">
+                                <path class="icon-fill" d="M5.09323 14.3878C5.73584 13.8048 6.76511 14.2603 6.76511 15.128V26.7022C6.76536 27.2542 7.21308 27.7021 7.76511 27.7022H12.0424C12.0405 27.6765 12.0385 27.6503 12.0385 27.6241V20.3506C12.0386 19.777 12.504 19.3118 13.0776 19.3116H18.2739C18.3095 19.3116 18.3447 19.3139 18.3794 19.3174C18.9034 19.3705 19.3129 19.8126 19.313 20.3506V27.6241C19.313 27.6503 19.311 27.6765 19.3091 27.7022H23.5864C24.1383 27.702 24.5861 27.2542 24.5864 26.7022V15.4405C24.5864 14.5728 25.6157 14.1173 26.2583 14.7003C26.4671 14.8898 26.5864 15.1584 26.5864 15.4405V26.7022L26.5825 26.8565C26.5047 28.3903 25.2745 29.6204 23.7407 29.6983L23.5864 29.7022H7.76511L7.61081 29.6983C6.02593 29.6179 4.76536 28.307 4.76511 26.7022V15.128C4.76511 14.846 4.88451 14.5773 5.09323 14.3878ZM14.1167 27.6241C14.1167 27.6503 14.1147 27.6765 14.1128 27.7022H17.2387C17.2368 27.6765 17.2348 27.6503 17.2348 27.6241V21.3897H14.1167V27.6241ZM15.2397 0.0596313C15.6054 -0.0696988 16.0292 0.0111908 16.3217 0.303772L30.2817 14.2637C30.6875 14.6695 30.6875 15.3277 30.2817 15.7335C29.8759 16.1392 29.2178 16.1392 28.812 15.7335L15.5034 2.42487L1.7739 16.1544C1.36809 16.5599 0.709882 16.5601 0.304169 16.1544C-0.101453 15.7486 -0.10136 15.0904 0.304169 14.6846L14.6342 0.35553C14.8042 0.185579 15.0184 0.0872262 15.2397 0.0596313Z" fill="#E7B29B"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                <div class="nav-item">
+                    <div class="icon-wrapper">
+                        <a href="{% url 'post-listings' %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" fill="none">
+                                <rect class="icon-stroke" x="1" y="1" width="28" height="28" rx="5"  stroke-width="2"/>
+                                <line class="icon-stroke" y1="11" x2="30" y2="11"  stroke-width="2"/>
+                                <rect class="icon-fill" x="7" y="21" width="12" height="2" rx="1" fill="#E7B29B"/>
+                                <rect class="icon-fill" x="21" y="21" width="3" height="2" rx="1" fill="#E7B29B"/>
+                                <rect class="icon-fill" x="8" y="16" width="15" height="2" rx="1" fill="#E7B29B"/>
+                            </svg>
+                            <p>Создать объявление</p>
+                        </a>
+                    </div>
+                    <div class="tooltip">Создать</div>
+                </div>
+                <div class="nav-item">
+                    <div class="icon-wrapper">
+                        <a href="{% url 'catalog-all' %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="29" height="29" viewBox="0 0 29 29" fill="none">
+                                <path class="icon-fill" d="M9 16.242C10.6568 16.242 11.9999 17.5852 12 19.242V25.242C12 26.8988 10.6569 28.242 9 28.242H3C1.34315 28.242 0 26.8988 0 25.242V19.242C0.000128844 17.5852 1.34323 16.242 3 16.242H9ZM24 16.242C25.6568 16.242 26.9999 17.5852 27 19.242V25.242C27 26.8988 25.6569 28.242 24 28.242H18C16.3431 28.242 15 26.8988 15 25.242V19.242C15.0001 17.5852 16.3432 16.242 18 16.242H24ZM18 18.242C17.4478 18.242 17.0001 18.6898 17 19.242V25.242C17 25.7942 17.4477 26.242 18 26.242H24C24.5523 26.242 25 25.7942 25 25.242V19.242C24.9999 18.6898 24.5522 18.242 24 18.242H18ZM3 18.242C2.44779 18.242 2.00013 18.6898 2 19.242V25.242C2 25.7942 2.44772 26.242 3 26.242H9C9.55228 26.242 10 25.7942 10 25.242V19.242C9.99987 18.6898 9.55221 18.242 9 18.242H3ZM18.8789 0.878677C20.0505 -0.292895 21.9495 -0.292895 23.1211 0.878677L27.3643 5.12086C28.5356 6.29232 28.5354 8.19149 27.3643 9.36305L23.1211 13.6062C21.9496 14.7776 20.0504 14.7776 18.8789 13.6062L14.6357 9.36305C13.4646 8.19149 13.4644 6.29232 14.6357 5.12086L18.8789 0.878677ZM9 1.24196C10.6568 1.24196 11.9999 2.58521 12 4.24196V10.242C12 11.8988 10.6569 13.242 9 13.242H3C1.34315 13.242 0 11.8988 0 10.242V4.24196C0.000129488 2.58521 1.34323 1.24196 3 1.24196H9ZM21.707 2.29274C21.3165 1.90222 20.6835 1.90222 20.293 2.29274L16.0498 6.53493C15.6595 6.92533 15.6597 7.55848 16.0498 7.94899L20.293 12.1922C20.6835 12.5825 21.3165 12.5825 21.707 12.1922L25.9502 7.94899C26.3403 7.55848 26.3405 6.92533 25.9502 6.53493L21.707 2.29274ZM3 3.24196C2.4478 3.24196 2.00013 3.68978 2 4.24196V10.242C2 10.7942 2.44772 11.242 3 11.242H9C9.55228 11.242 10 10.7942 10 10.242V4.24196C9.99987 3.68978 9.55221 3.24196 9 3.24196H3Z" fill="#E7B29B"/>
+                            </svg>
+                            <p>Каталог</p>
+                        </a>
+                    </div>
+                    <div class="tooltip">Каталог</div>
+                </div>
+                <div class="nav-item">
+                    <div class="icon-wrapper">
+                        <a href="{% url 'mychats' %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="31" height="30" viewBox="0 0 31 30" fill="none">
+                                <path class="icon-fill" d="M15.6879 0C23.804 1.82948e-05 30.3832 5.82038 30.3832 13L30.3784 13.335C30.1774 20.3597 23.6774 26 15.6879 26L15.309 25.9951C13.2436 25.9489 11.2857 25.5218 9.51703 24.7959L3.05219 28.7412C1.334 29.7889 -0.682115 27.9282 0.22504 26.1318L2.30707 22.0137L3.22797 19.8936C1.87462 17.9836 1.06631 15.7408 0.997501 13.335L0.992619 13C0.992619 5.82043 7.57192 8.84562e-05 15.6879 0ZM15.6879 2C8.43899 2.00009 2.99262 7.1484 2.99262 13C2.99264 14.6409 3.4229 16.2253 4.19965 17.6572L4.3266 17.3662C4.68758 18.0657 5.13185 18.7259 5.64985 19.3369L4.14008 22.8105L4.11762 22.8652L4.09125 22.915L2.0102 27.0342L9.63422 22.3799C10.299 22.7005 11.0011 22.9695 11.7338 23.1816C11.6852 23.2615 11.6287 23.3368 11.5688 23.4102C12.8495 23.7901 14.232 24 15.6879 24C22.9369 24 28.3832 18.8516 28.3832 13C28.3832 7.14837 22.937 2.00002 15.6879 2Z" fill="#E7B29B"/>
+                            </svg>
+                            <p>Чаты</p>
+                        </a>
+                    </div>
+                    <div class="tooltip">Чаты</div>
+                </div>
+                <div class="nav-item nav-item-mobile">
+                    <div class="icon-wrapper">
+                        <a href="{% url 'profile' %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="30" viewBox="0 0 28 30" fill="none">
+                                <path class="icon-fill" d="M20.9004 16.1689C24.0142 18.481 26.3668 22.2438 27.373 26.7197C26.7959 27.0117 26.1732 27.2824 25.5127 27.5352C25.5068 27.506 25.4992 27.4773 25.4932 27.4482C23.3397 28.6637 18.863 29.5009 13.6885 29.501C8.51134 29.5009 4.03294 28.6628 1.88086 27.4463C1.87469 27.4762 1.86835 27.5061 1.8623 27.5361C1.20106 27.2831 0.577668 27.0121 0 26.7197C1.00621 22.2439 3.3605 18.481 6.47461 16.1689C7.42944 16.3694 8.47044 16.5313 9.57617 16.6475C9.53986 16.6646 9.50395 16.6826 9.46777 16.7002C10.7902 16.8689 12.2069 16.9648 13.6885 16.9648C15.1704 16.9648 16.5876 16.8708 17.9102 16.7021C17.8729 16.6841 17.8362 16.6651 17.7988 16.6475C18.9046 16.5313 19.9455 16.3693 20.9004 16.1689ZM7.00098 18.3232C4.98426 20.039 3.3412 22.518 2.38281 25.5254C2.60308 25.6215 2.83293 25.7175 3.07422 25.8076C3.07083 25.8093 3.06782 25.8118 3.06445 25.8135C3.50014 26.0334 4.11261 26.2704 4.91504 26.4951C7.07777 27.1006 10.1807 27.5009 13.6885 27.501C17.1962 27.5009 20.2992 27.1006 22.4619 26.4951C23.2641 26.2705 23.8769 26.0334 24.3125 25.8135C24.3087 25.8116 24.3046 25.8095 24.3008 25.8076C24.5418 25.7177 24.7712 25.6213 24.9912 25.5254C24.0329 22.5185 22.3912 20.0399 20.375 18.3242C18.3555 18.7328 16.087 18.9648 13.6885 18.9648L12.9023 18.9561C10.7938 18.9118 8.79881 18.6869 7.00098 18.3232ZM13.4863 0C17.3523 0 20.4863 3.13401 20.4863 7C20.4863 10.866 17.3523 14 13.4863 14C9.62033 14 6.48633 10.866 6.48633 7C6.48633 3.13401 9.62033 0 13.4863 0ZM13.4863 2C10.7249 2 8.48633 4.23858 8.48633 7C8.48633 9.76142 10.7249 12 13.4863 12C16.2478 12 18.4863 9.76142 18.4863 7C18.4863 4.23858 16.2478 2 13.4863 2Z" fill="#E7B29B"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-item-theme">
+                <input type="checkbox" id="theme-toggle" class="theme-toggle-input">
+                <label for="theme-toggle" class="themes-wrapper">
+                    <div class="theme-icon"></div>
+                </label>
+                <label for="theme-toggle" class="label-theme">Сменить тему</label>
+                <label for="theme-toggle" class="checkbox-theme">
+                    <div class="checkbox-icon"></div>
+                </label>
+            </div>
+            {% if user.is_authenticated %}
+            <a class="nav-profile-link" href="{% url 'profile' id=user.id %}">
+                <div class="profile-wrapper">
+                    <div class="profile-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 40 40" fill="none">
+                            <path class="icon-fill" d="M20 0C31.0457 0 40 8.95431 40 20C40 31.0457 31.0457 40 20 40C8.95431 40 0 31.0457 0 20C0 8.95431 8.95431 0 20 0ZM27.4434 22.3613C25.518 24.5884 22.675 26 19.5 26C16.3248 26 13.481 24.5886 11.5557 22.3613C8.22217 23.5767 5.50755 25.5325 3.83496 27.9258C6.76611 33.8927 12.9032 38 20 38C26.7497 38 32.6299 34.284 35.7109 28.7871C34.1225 26.0021 31.1688 23.7196 27.4434 22.3613ZM19.5 7C14.8056 7 11 10.8056 11 15.5C11 20.1944 14.8056 24 19.5 24C24.1944 24 28 20.1944 28 15.5C28 10.8056 24.1944 7 19.5 7Z" fill="#F7D8CB"/>
+                        </svg>
+                    </div>
+                    <p>{% if user.profile %}{{ user.profile.name }}{% else %}{{ user.email|slice:":20" }}{% endif %}</p>
+                </div>
+            </a>
+            {% else %}
+            <a class="nav-profile-link" href="{% url 'auth' %}">
+                <div class="profile-wrapper">
+                    <div class="profile-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 40 40" fill="none">
+                            <path class="icon-fill" d="M20 0C31.0457 0 40 8.95431 40 20C40 31.0457 31.0457 40 20 40C8.95431 40 0 31.0457 0 20C0 8.95431 8.95431 0 20 0ZM27.4434 22.3613C25.518 24.5884 22.675 26 19.5 26C16.3248 26 13.481 24.5886 11.5557 22.3613C8.22217 23.5767 5.50755 25.5325 3.83496 27.9258C6.76611 33.8927 12.9032 38 20 38C26.7497 38 32.6299 34.284 35.7109 28.7871C34.1225 26.0021 31.1688 23.7196 27.4434 22.3613ZM19.5 7C14.8056 7 11 10.8056 11 15.5C11 20.1944 14.8056 24 19.5 24C24.1944 24 28 20.1944 28 15.5C28 10.8056 24.1944 7 19.5 7Z" fill="#F7D8CB"/>
+                        </svg>
+                    </div>
+                    <p>Войти</p>
+                </div>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    <main>
+        <form action="{% url 'search' %}" method="get">
+            <div class="search-wrapper">
+                <div class="search-input" id="searchInput">
+                    <input class="search" id="search" name="q" type="text" placeholder="Ищи....">
+                    <button class="loupe-search" type="submit">
+                        <img src="{% static 'img/loupe.svg' %}" alt="Поиск">
+                    </button>
+                    <button class="reset-search" type="reset">
+                        <img src="{% static 'img/chanel.svg' %}" alt="">
+                    </button>
+                </div>
+            </div>
+        </form>
+        <div class="content-main">
+            {% block main %}{% endblock %}
+        </div>
+    </main>
+    <div class="toasts-container" id="toasts"></div>
+    
+    {% if messages %}
+    <script type="application/json" id="django-messages">
+        [
+            {% for message in messages %}
+            {
+                "message": "{{ message|escapejs }}",
+                "level_tag": "{{ message.level_tag }}",
+                "extra_tags": "{{ message.extra_tags }}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    </script>
+    {% endif %}
+
+    <script>
+        const sidebarWrapper = document.getElementById('sidebar');
+        sidebar = sidebarWrapper.querySelector('.sidebar');
+        const search = document.getElementById('search');
+        const searchInput = document.getElementById('searchInput');
+
+        function updateSidebarState() {
+            const isMobile = window.innerWidth <= 500;
+            
+            if (isMobile) {
+                sidebarWrapper.classList.remove('expanded');
+            }
+        }
+
+        sidebar.addEventListener('click', function(e) {
+            if (window.innerWidth <= 500) {
+                e.stopPropagation();
+                return;
+            }
+            if (e.target == this) {
+                sidebarWrapper.classList.toggle('expanded');
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.sidebar')) {
+                sidebarWrapper.classList.remove('expanded');
+            }
+        });
+
+        window.addEventListener('resize', updateSidebarState);
+        
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('toasts');
+
+            const messages = JSON.parse(document.getElementById('django-messages')?.textContent || '[]');
+
+            messages.forEach(msg => {
+                showToast(msg.message, msg.level_tag, msg.extra_tags);
+            });
+
+            function showToast(message, type = 'info', tags = '', duration = 5000) {
+                const toast = document.createElement('div');
+                toast.className = `django-toast ${type} ${tags}`;
+                toast.innerHTML = `
+                    <div style="padding-right: 40px;">
+                        <strong>${getTitle(type)}</strong>
+                        <div style="margin-top: 6px; font-size: 14px; opacity: 0.95;">${message}</div>
+                    </div>
+                    <button class="toast-close" aria-label="Закрыть">
+                        <svg class="icon-stroke" xmlns="http://www.w3.org/2000/svg" width="16" height="27" viewBox="0 0 27 27" fill="none">
+                            <rect class="icon-fill" x="2.12134" y="26.8701" width="3" height="35" rx="1.5" transform="rotate(-135 2.12134 26.8701)" fill="black"/>
+                            <rect class="icon-fill" y="2.12132" width="3" height="35" rx="1.5" transform="rotate(-45 0 2.12132)" fill="black"/>
+                        </svg>
+                    </button>
+                `;
+
+                container.appendChild(toast);
+
+                const timer = setTimeout(() => removeToast(toast), duration);
+
+                toast.querySelector('.toast-close').onclick = () => {
+                    clearTimeout(timer);
+                    removeToast(toast);
+                };
+
+                function removeToast(el) {
+                    el.style.animation = 'toastSlideOut 0.5s ease forwards';
+                    setTimeout(() => el.remove(), 500);
+                }
+            }
+
+            function getTitle(type) {
+                switch(type) {
+                    case 'success': return 'Готово!';
+                    case 'error':   return 'Ошибка!';
+                    case 'warning': return 'Внимание!';
+                    case 'info':    return 'Информация';
+                    default:        return 'Уведомление';
+                }
+            }
+        });
+
+        function createToast(text, type = 'info', duration = 5000) {
+            const container = document.getElementById('toasts');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = `django-toast ${type}`;
+            toast.innerHTML = `
+                <div style="padding-right:48px">
+                    <strong>
+                        ${type === 'success' ? 'Готово!' :
+                        type === 'error'   ? 'Ошибка!' :
+                        type === 'warning' ? 'Внимание!' : 'Инфо'}
+                    </strong>
+                    <div style="margin-top:4px;font-size:14px;opacity:0.9">${text}</div>
+                </div>
+                <button class="toast-close" aria-label="Закрыть">
+                    <img src="{% static 'img/chanel.svg' %}" width="16" alt="x">
+                </button>
+            `;
+
+            container.appendChild(toast);
+
+            const timer = setTimeout(() => {
+                toast.style.animation = 'toastOut 0.4s ease forwards';
+                setTimeout(() => toast.remove(), 400);
+            }, duration);
+
+            toast.querySelector('.toast-close').onclick = () => {
+                clearTimeout(timer);
+                toast.style.animation = 'toastOut 0.4s ease forwards';
+                setTimeout(() => toast.remove(), 400);
+            };
+        }
+    </script>
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || 
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.getElementById('theme-toggle').checked = true;
+        } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
+
+        document.getElementById('theme-toggle').addEventListener('change', function() {
+            if (this.checked) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

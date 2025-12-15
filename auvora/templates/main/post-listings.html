@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Разместить объявление{% endblock %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'css/post-listings.css' %}">
+{% endblock %}
+
+{% block main %}
+<div class="post-container">
+    <h1 class="post-title">Разместить объявление</h1>
+    
+    <!-- Прогресс-бар -->
+    <div class="progress-bar">
+        <div class="progress-step active" data-step="1">
+            <div class="step-num">1</div>
+            <span>Основное</span>
+        </div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="2">
+            <div class="step-num">2</div>
+            <span>Фото</span>
+        </div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="3">
+            <div class="step-num">3</div>
+            <span>Проверка</span>
+        </div>
+    </div>
+
+    <form id="listingForm" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Шаг 1: Основное -->
+        <div class="form-step active" data-step="1">
+            <div class="form-group">
+                <label>Категория *</label>
+                <div class="categories-accordion">
+                    {% for c in categories %}
+                    {% if not c.parent %}
+                    <div class="cat-group">
+                        <div class="cat-header" onclick="toggleCategory(this)">
+                            <div class="cat-header-left">
+                                {% if c.image %}
+                                <img src="/media/{{ c.image }}" alt="{{ c.name }}" class="cat-icon">
+                                {% else %}
+                                <div class="cat-icon-placeholder"><i class="bi bi-grid"></i></div>
+                                {% endif %}
+                                <span class="cat-name">{{ c.name }}</span>
+                            </div>
+                            <i class="bi bi-chevron-down cat-arrow"></i>
+                        </div>
+                        <div class="cat-children">
+                            {% for sub in c.children.all %}
+                            <label class="cat-option">
+                                <input type="radio" name="category" value="{{ sub.id }}" required>
+                                <span class="cat-option-inner">
+                                    {% if sub.image %}
+                                    <img src="/media/{{ sub.image }}" alt="{{ sub.name }}">
+                                    {% endif %}
+                                    <span>{{ sub.name }}</span>
+                                </span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="title">Заголовок *</label>
+                <input type="text" id="title" name="title" class="form-input lg" 
+                       placeholder="Например: iPhone 15 Pro Max 256GB" maxlength="200" required>
+            </div>
+
+            <div class="form-group">
+                <label for="price">Цена</label>
+                <div class="price-row">
+                    <div class="price-wrap">
+                        <input type="number" id="price" name="price" class="form-input" placeholder="0" min="0">
+                        <span class="currency">₽</span>
+                    </div>
+                    <label class="check-negotiable">
+                        <input type="checkbox" id="negotiable" name="is_negotiable">
+                        <span class="box"></span>
+                        <span>Договорная</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="city">Город *</label>
+                <div class="city-input-wrap">
+                    <input type="text" id="cityInput" class="form-input" placeholder="Начните вводить..." autocomplete="off">
+                    <button type="button" class="btn-my-city" onclick="detectMyCity()">
+                        <i class="bi bi-geo-alt-fill"></i> Мой город
+                    </button>
+                </div>
+                <input type="hidden" id="city" name="city" required>
+                <div id="cityDropdown" class="dropdown"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Адрес (необязательно)</label>
+                <input type="text" id="address" name="address" class="form-input" placeholder="Улица, дом">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Описание *</label>
+                <textarea id="description" name="description" class="form-input" rows="6" 
+                          placeholder="Расскажите подробнее о товаре..." required></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" disabled>Назад</button>
+                <button type="button" class="btn btn-primary" onclick="goToStep(2)">Далее</button>
+            </div>
+        </div>
+
+        <div class="form-step" data-step="2">
+            <input type="file" id="photoInput" name="photos" multiple accept="image/*" style="display:none">
+            <div class="upload-zone" id="uploadZone">
+                <i class="bi bi-cloud-upload"></i>
+                <p>Перетащите фото сюда</p>
+                <p class="hint">или нажмите для выбора (до 10 фото)</p>
+            </div>
+
+            <div class="photo-grid" id="photoGrid"></div>
+            <p class="photo-hint"><i class="bi bi-info-circle"></i> Первое фото будет главным. Перетаскивайте для сортировки.</p>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="goToStep(1)">Назад</button>
+                <button type="button" class="btn btn-primary" onclick="goToStep(3)">Далее</button>
+            </div>
+        </div>
+
+        <!-- Шаг 3: Проверка -->
+        <div class="form-step" data-step="3">
+            <div class="preview-card">
+                <div class="preview-img" id="previewImg"></div>
+                <div class="preview-info">
+                    <h2 id="previewTitle">-</h2>
+                    <p class="preview-price" id="previewPrice">-</p>
+                    <p class="preview-location"><i class="bi bi-geo-alt"></i> <span id="previewCity">-</span></p>
+                </div>
+            </div>
+
+            <div class="preview-details">
+                <div class="detail-row"><span>Категория:</span> <span id="detailCategory">-</span></div>
+                <div class="detail-row"><span>Цена:</span> <span id="detailPrice">-</span></div>
+                <div class="detail-row"><span>Город:</span> <span id="detailCity">-</span></div>
+                <div class="detail-row"><span>Фото:</span> <span id="detailPhotos">0 шт.</span></div>
+            </div>
+
+            <label class="checkbox-agreement">
+                <input type="checkbox" id="agreement" required>
+                <span class="checkmark"></span>
+                <span class="text">Согласен с <a href="#">правилами размещения</a></span>
+            </label>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="goToStep(1)"><i class="bi bi-pencil"></i> Редактировать</button>
+                <button type="submit" class="btn btn-success btn-lg" id="submitBtn" disabled>
+                    <i class="bi bi-check-circle"></i> Опубликовать
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+const cities = [{% for c in cities %}"{{ c.name }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+const citiesData = { {% for c in cities %}"{{ c.name }}": {{ c.id }}{% if not forloop.last %},{% endif %}{% endfor %} };
+
+// Category accordion
+function toggleCategory(header) {
+    const group = header.closest('.cat-group');
+    const wasOpen = group.classList.contains('open');
+    
+    // Close all
+    document.querySelectorAll('.cat-group').forEach(g => g.classList.remove('open'));
+    
+    // Open clicked if it was closed
+    if (!wasOpen) {
+        group.classList.add('open');
+    }
+}
+
+// Auto-open category when subcategory selected
+document.querySelectorAll('.cat-option input').forEach(input => {
+    input.addEventListener('change', function() {
+        document.querySelectorAll('.cat-group').forEach(g => g.classList.remove('open'));
+        this.closest('.cat-group').classList.add('open');
+    });
+});
+
+// Fill city from user profile
+function detectMyCity() {
+    {% if user_city %}
+    document.getElementById('cityInput').value = "{{ user_city.name }}";
+    document.getElementById('city').value = {{ user_city.id }};
+    showToast('Город установлен: {{ user_city.name }}', 'success');
+    {% else %}
+    showToast('Город не указан в профиле', 'error');
+    {% endif %}
+}
+
+// Toast уведомление
+function showToast(message, type = 'info') {
+    const existing = document.querySelector('.post-toast');
+    if (existing) existing.remove();
+    
+    const toast = document.createElement('div');
+    toast.className = 'post-toast ' + type;
+    const icon = type === 'success' ? 'bi-check' : type === 'error' ? 'bi-x' : 'bi-info';
+    toast.innerHTML = `<i class="bi ${icon}"></i> ${message}`;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+</script>
+<script src="{% static 'js/post-listings.js' %}?v=3"></script>
+{% endblock %}

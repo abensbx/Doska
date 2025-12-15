@@ -1,0 +1,35 @@
+{% extends 'profile_base.html' %}
+{% load static %}
+
+{% block title %}
+Профиль | Объявления
+{% endblock %}
+
+{% block content_profile %}
+    <h2>Мои объявления</h2>
+    {% if not listings %}
+    <h3>У вас нет объявлений</h3>
+    {% else %}
+    <div class="filter-listings-container">
+        <button id="filterButton" class="active" value="all" onclick="filterListings(this)">Все</button>
+        <button id="filterButton" value="active" onclick="filterListings(this)">Активные</button>
+        <button id="filterButton" value="verification" onclick="filterListings(this)">На проверке</button>
+    </div>
+    <div class="listings-container">
+        {% for l in listings %}
+        <div class="listing" id="{{ l.status }}">
+            <a href="{{ l.get_absolute_url }}">
+                <div class="listing-foto">
+                    <img src="/media/{{ l.preview }}" alt="">
+                </div>
+                <p>{{ l.title }}</p>
+                <p>{{ l.price }} ₽</p>
+                <p>{{ l.location }}</p>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <script src="{% static 'js/filter_listings_profile.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Разместить объявление{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/create-listing.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="create-listing-container">
+    <div class="create-listing-header">
+        <h1>Разместить объявление</h1>
+        
+        <!-- Прогресс-бар -->
+        <div class="progress-bar-container">
+            <div class="progress-step active" data-step="1">
+                <div class="step-circle">1</div>
+                <span class="step-label">Основное</span>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step" data-step="2">
+                <div class="step-circle">2</div>
+                <span class="step-label">Фото</span>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step" data-step="3">
+                <div class="step-circle">3</div>
+                <span class="step-label">Подтверждение</span>
+            </div>
+        </div>
+    </div>
+
+    <form id="createListingForm" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Шаг 1: Основное -->
+        <div class="form-step active" data-step="1">
+            <div class="form-group">
+                <label for="categorySelect">Категория *</label>
+                <select name="category" id="categorySelect" class="form-control" required>
+                    <option value="">Выберите категорию</option>
+                    {% for parent_cat in categories %}
+                        <optgroup label="{{ parent_cat.name }}">
+                            {% for child_cat in parent_cat.children.all %}
+                                <option value="{{ child_cat.id }}">{{ child_cat.name }}</option>
+                            {% endfor %}
+                        </optgroup>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="titleInput">Заголовок *</label>
+                <input type="text" name="title" id="titleInput" class="form-control form-control-lg" 
+                       placeholder="Например: iPhone 15 Pro Max 256GB" maxlength="200" required>
+            </div>
+
+            <div class="form-group price-group">
+                <label for="priceInput">Цена</label>
+                <div class="price-input-wrapper">
+                    <input type="number" name="price" id="priceInput" class="form-control" 
+                           placeholder="0" min="0" step="0.01">
+                    <span class="currency">₽</span>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" name="is_negotiable" id="negotiableCheck" class="form-check-input">
+                    <label for="negotiableCheck" class="form-check-label">Договорная</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="citySelect">Город *</label>
+                <div class="city-input-wrapper">
+                    <input type="text" id="cityAutocomplete" class="form-control" 
+                           placeholder="Начните вводить название города..." autocomplete="off">
+                    <select name="city" id="citySelect" class="form-control d-none" required>
+                        <option value="">Выберите город</option>
+                        {% for city in cities %}
+                            <option value="{{ city.id }}">{{ city.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="myCity">
+                        <i class="bi bi-geo-alt"></i> Мой город
+                    </button>
+                </div>
+                <div id="cityDropdown" class="autocomplete-dropdown"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="addressInput">Адрес</label>
+                <input type="text" name="address" id="addressInput" class="form-control" 
+                       placeholder="Улица, дом (необязательно)" maxlength="300">
+            </div>
+
+            <div class="form-group">
+                <label for="descriptionTextarea">Описание *</label>
+                <div class="editor-toolbar">
+                    <button type="button" class="editor-btn" data-command="bold" title="Жирный">
+                        <i class="bi bi-type-bold"></i>
+                    </button>
+                    <button type="button" class="editor-btn" data-command="italic" title="Курсив">
+                        <i class="bi bi-type-italic"></i>
+                    </button>
+                    <button type="button" class="editor-btn" data-command="insertUnorderedList" title="Список">
+                        <i class="bi bi-list-ul"></i>
+                    </button>
+                </div>
+                <div id="descriptionEditor" class="form-control editor-content" contenteditable="true" 
+                     data-placeholder="Расскажите подробнее о товаре..."></div>
+                <textarea name="description" id="descriptionTextarea" class="d-none" required></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" disabled>Назад</button>
+                <button type="button" class="btn btn-primary" id="step1Next">Далее</button>
+            </div>
+        </div>
+
+        <!-- Шаг 2: Фото -->
+        <div class="form-step" data-step="2">
+            <div class="photo-upload-section">
+                <div class="upload-zone" id="uploadZone">
+                    <i class="bi bi-cloud-upload"></i>
+                    <p>Перетащите фото сюда или нажмите для загрузки</p>
+                    <p class="upload-hint">До 10 фотографий, JPG/PNG, макс. 10 МБ каждая</p>
+                    <input type="file" id="photoInput" name="photos" multiple accept="image/*" class="d-none">
+                </div>
+
+                <div class="photo-grid" id="photoGrid"></div>
+                
+                <p class="photo-info">
+                    <i class="bi bi-info-circle"></i> 
+                    Первое фото будет на превью. Перетаскивайте для изменения порядка.
+                </p>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="step2Back">Назад</button>
+                <button type="button" class="btn btn-primary" id="step2Next">Далее</button>
+            </div>
+        </div>
+
+        <!-- Шаг 3: Подтверждение -->
+        <div class="form-step" data-step="3">
+            <div class="preview-section">
+                <h3>Предпросмотр объявления</h3>
+                
+                <div class="listing-preview-card">
+                    <div class="preview-image">
+                        <img id="previewMainImage" src="{% static 'img/placeholder.jpg' %}" alt="Preview">
+                    </div>
+                    <div class="preview-content">
+                        <h4 id="previewTitle">Заголовок объявления</h4>
+                        <p class="preview-price" id="previewPrice">0 ₽</p>
+                        <p class="preview-location" id="previewLocation">
+                            <i class="bi bi-geo-alt"></i> Город
+                        </p>
+                        <p class="preview-description" id="previewDescription">Описание...</p>
+                    </div>
+                </div>
+
+                <div class="preview-details">
+                    <h4>Детали объявления:</h4>
+                    <ul>
+                        <li><i class="bi bi-check-circle"></i> <strong>Категория:</strong> <span id="detailCategory">-</span></li>
+                        <li><i class="bi bi-check-circle"></i> <strong>Цена:</strong> <span id="detailPrice">-</span></li>
+                        <li><i class="bi bi-check-circle"></i> <strong>Город:</strong> <span id="detailCity">-</span></li>
+                        <li><i class="bi bi-check-circle"></i> <strong>Фото:</strong> <span id="detailPhotos">0 шт.</span></li>
+                    </ul>
+                </div>
+
+                <div class="form-check agreement-check">
+                    <input type="checkbox" id="agreementCheck" class="form-check-input" required>
+                    <label for="agreementCheck" class="form-check-label">
+                        Согласен с <a href="#" target="_blank">правилами размещения</a>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="step3Back">
+                    <i class="bi bi-arrow-left"></i> Редактировать
+                </button>
+                <button type="submit" class="btn btn-success btn-lg" id="publishBtn" disabled>
+                    <i class="bi bi-check-circle"></i> Опубликовать объявление
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/create-listing.js' %}"></script>
+{% endblock %}

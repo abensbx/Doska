@@ -1,0 +1,475 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+Doska | Авторизация и Регистрация
+{% endblock %}
+
+{% block main %}
+
+{% if register_form.errors %}
+    {% for field in register_form %}
+        {% for error in field.errors %}
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    createToast("{{ error|escapejs }}", 'error', 7000);
+                });
+            </script>
+        {% endfor %}
+    {% endfor %}
+{% endif %}
+
+{% if password_form.errors %}
+    {% for field in password_form %}
+        {% for error in field.errors %}
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    createToast("{{ error|escapejs }}", 'error', 7000);
+                });
+            </script>
+        {% endfor %}
+    {% endfor %}
+{% endif %}
+
+{% if mail_form.errors %}
+    {% for field in mail_form %}
+        {% for error in field.errors %}
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    createToast("{{ error|escapejs }}", 'error', 7000);
+                });
+            </script>
+        {% endfor %}
+    {% endfor %}
+{% endif %}
+
+{% if code_form.errors %}
+    {% for field in code_form %}
+        {% for error in field.errors %}
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    createToast("{{ error|escapejs }}", 'error', 7000);
+                });
+            </script>
+        {% endfor %}
+    {% endfor %}
+{% endif %}
+
+
+<div class="wrapper-auth">
+    <aside class="page__illustration">
+        <div class="page__badge">
+            <span class="page__badge-dot"></span>
+            <span>Онлайн • 24/7 доступ</span>
+        </div>
+
+        <h1 class="page__title">Создайте аккаунт и входите как удобно</h1>
+        <p class="page__subtitle">
+            Регистрация за минуту, вход по паролю или по коду из почты. Без лишних шагов и раздражающих форм.
+        </p>
+
+        <div class="page__stats">
+            <div class="page__stat">
+                <span class="page__stat-number">2 способа</span>
+                входа: по паролю или коду
+            </div>
+            <div class="page__stat">
+                <span class="page__stat-number">Автодополнение</span>
+                городов по вводу
+            </div>
+        </div>
+
+        <div class="page__blur-circle page__blur-circle--1"></div>
+        <div class="page__blur-circle page__blur-circle--2"></div>
+    </aside>
+    {% if show_reset_form %}
+        <div class="auth-card">
+            <h2 class="auth-card__heading">Установка нового пароля</h2>
+            <p style="color: var(--light-text); margin-bottom: 24px;">
+                для аккаунта <strong>{{ reset_user_email }}</strong>
+            </p>
+            
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="confirm_reset">
+                
+                <div class="input-group">
+                    <label for="new-password">Новый пароль</label>
+                    <input type="password" name="new_password" id="new-password" 
+                        class="input" required minlength="6" placeholder="минимум 6 символов">
+                </div>
+                
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 16px;">
+                    Сменить пароль и войти
+                </button>
+            </form>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <a href="{% url 'auth' %}" class="link-small">← Вернуться ко входу</a>
+            </div>
+        </div>
+    {% else %}
+    <div class="auth-card">
+        <header class="auth-card__logo">
+            <div class="auth-card__logo-text">Аккаунт • Регистрация и вход</div>
+        </header>
+
+        {% if show_code %}
+        <div id="code-input-area" class="code-section code-section--visible" style="margin-top: 24px; text-align: center;">
+            <p style="color: var(--light-text); margin-bottom: 16px; font-size: 14px;">
+                Введите код, отправленный на <strong>{{ email }}</strong>
+            </p>
+            <form method="post">
+                {% csrf_token %}
+                 <input type="hidden" name="action" value="verify_code">
+                <div class="input-group" style="max-width: 260px; margin: 0 auto;">
+                    {{ code_form.code_input }}
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 16px; width: 260px;">
+                    Подтвердить
+                </button>
+            </form>
+        </div>
+        {% else %}
+        <div class="tabs-main">
+            <button class="tabs-main__btn tabs-main__btn--active" data-main-tab="login">Вход</button>
+            <button class="tabs-main__btn" data-main-tab="register">Регистрация</button>
+        </div>
+
+        <section id="login-section" class="form-section form-section--active" aria-label="Форма входа">
+            <h2 class="auth-card__heading">Добро пожаловать</h2>
+            <p class="auth-card__desc">Выберите удобный способ входа.</p>
+
+            <div class="auth-methods">
+                <button class="auth-methods__btn auth-methods__btn--active" data-login-method="password">
+                    По паролю
+                </button>
+                <button class="auth-methods__btn" data-login-method="email">
+                    По коду из почты
+                </button>
+            </div>
+
+            <form id="login-password-form" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="login_password">
+                <div class="input-group">
+                    <label for="login-email">Email</label>
+                    {{ password_form.email }}
+                </div>
+                <div class="input-group">
+                    <label for="login-password">Пароль</label>
+                    {{ password_form.password }}
+                </div>
+                <button type="submit" class="btn-primary">Войти</button>
+
+                <button type="button" class="link-small" id="open-forgot-modal">
+                    Забыли пароль?
+                </button>
+            </form>
+
+            <div id="forgot-modal" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <span class="modal-close">×</span>
+                    <h2>Восстановление пароля</h2>
+                    <p>Введите email, мы отправим ссылку для сброса пароля</p>
+                    
+                    <form method="post" action="{% url 'auth' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="request_reset">
+                        <div class="input-group">
+                            <label for="forgot-email">Email</label>
+                            <input type="email" name="email" id="forgot-email" class="input" required placeholder="name@example.com">
+                        </div>
+                        <button type="submit" class="btn-primary">Отправить ссылку</button>
+                    </form>
+                </div>
+            </div>
+
+            <form id="login-email-form" style="display: none;" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="login_email_request">
+                <div class="input-group">
+                    <label for="auth-email-input">Email</label>
+                    {{ mail_form.email }}
+                </div>
+                <button type="submit" id="send-code-btn" class="btn-primary">Получить код</button>
+                <p class="auth-card__hint">
+                    Мы отправим одноразовый код на указанную почту. Никаких паролей запоминать не нужно.
+                </p>
+            </form>
+        </section>
+
+        <section id="register-section" class="form-section" aria-label="Форма регистрации">
+            <h2 class="auth-card__heading">Создаём аккаунт</h2>
+            <p class="auth-card__desc">Заполните данные — это займёт меньше минуты.</p>
+
+            <form id="register-form" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="register">
+                <div class="input-group">
+                    <label for="reg-name">Имя</label>
+                    {{ register_form.first_name }}
+                </div>
+
+                <div class="input-group">
+                    <label for="reg-email">Email</label>
+                    {{ register_form.email }}
+                </div>
+
+                <div class="input-group" style="position: relative;">
+                    <label for="city-input">Город</label>
+                    {{ register_form.city }}
+                    <div id="city-list" class="autocomplete-list" style="display: none;"></div>
+                </div>
+
+                <div class="input-group">
+                    <label for="reg-password">Пароль</label>
+                    {{ register_form.password }}
+                </div>
+
+                <div class="auth-checkboxes">
+                    <label class="sidebar-checkbox">
+                        <input type="checkbox" id="rules-checkbox" required>
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-label">
+                            Согласен с <a href="{% static 'pdf/platform_rules.pdf' %}" target="_blank" class="link-underline">Правилами платформы</a>
+                        </span>
+                    </label>
+
+                    <label class="sidebar-checkbox">
+                        <input type="checkbox" id="agreement-checkbox" required>
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-label">
+                            Принимаю <a href="{% static 'pdf/user_agreement.pdf' %}" target="_blank" class="link-underline">Пользовательское соглашение</a>
+                        </span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-primary">Зарегистрироваться</button>
+            </form>
+        </section>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Модалка "Забыли пароль?"
+const forgotBtn = document.getElementById('open-forgot-modal');
+const forgotModal = document.getElementById('forgot-modal');
+const closeModal = document.querySelector('#forgot-modal .modal-close');
+
+if (forgotBtn) {
+    forgotBtn.addEventListener('click', () => {
+        forgotModal.style.display = 'flex';
+    });
+}
+
+if (closeModal) {
+    closeModal.addEventListener('click', () => {
+        forgotModal.style.display = 'none';
+    });
+}
+
+window.addEventListener('click', (e) => {
+    if (e.target === forgotModal) {
+        forgotModal.style.display = 'none';
+    }
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cityInput = document.getElementById('city-input');
+    const cityList = document.getElementById('city-list');
+
+    if (!cityInput || !cityList) {
+        console.error('Элементы автокомплита не найдены:', { cityInput, cityList });
+        return;
+    }
+
+    let timeout;
+    let isRequestInProgress = false;
+
+    function selectCity(cityName) {
+        cityInput.value = cityName;
+        cityList.style.display = 'none';
+        cityList.innerHTML = '';
+        cityInput.blur();
+    }
+
+    function getCSRFToken() {
+        const token = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (token) {
+            return token.value;
+        }
+        // Альтернативный способ получения CSRF токена
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+            const [name, value] = cookie.trim().split('=');
+            if (name === 'csrftoken') {
+                return value;
+            }
+        }
+        return '';
+    }
+
+    cityInput.addEventListener('input', function() {
+        clearTimeout(timeout);
+        const query = cityInput.value.trim();
+
+        if (query.length < 2) {
+            cityList.innerHTML = '';
+            cityList.style.display = 'none';
+            return;
+        }
+
+        timeout = setTimeout(() => {
+            if (isRequestInProgress) {
+                return;
+            }
+
+            isRequestInProgress = true;
+            const csrfToken = getCSRFToken();
+
+            fetch('/api/city-search/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ query: query })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                cityList.innerHTML = '';
+                isRequestInProgress = false;
+
+                if (!data.results || !data.results.length) {
+                    cityList.style.display = 'none';
+                    return;
+                }
+
+                data.results.forEach(city => {
+                    const item = document.createElement('div');
+                    item.className = 'autocomplete-item';
+                    item.textContent = city;
+                    item.onclick = () => selectCity(city);
+                    cityList.appendChild(item);
+                });
+
+                cityList.style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Ошибка при поиске городов:', error);
+                isRequestInProgress = false;
+                cityList.style.display = 'none';
+            });
+        }, 300);
+    });
+
+    // Закрытие списка при клике вне его
+    document.addEventListener('click', function(e) {
+        if (cityInput && cityList) {
+            if (!cityInput.contains(e.target) && !cityList.contains(e.target)) {
+                cityList.style.display = 'none';
+            }
+        }
+    });
+
+    // Закрытие списка при потере фокуса
+    cityInput.addEventListener('blur', function() {
+        // Небольшая задержка, чтобы клик по элементу успел сработать
+        setTimeout(() => {
+            if (cityList) {
+                cityList.style.display = 'none';
+            }
+        }, 200);
+    });
+
+    // Открытие списка при фокусе, если есть текст
+    cityInput.addEventListener('focus', function() {
+        const query = cityInput.value.trim();
+        if (query.length >= 2 && cityList.children.length > 0) {
+            cityList.style.display = 'block';
+        }
+    });
+});
+</script>
+
+<script>
+    const mainTabButtons = document.querySelectorAll('.tabs-main__btn');
+    const loginSection = document.getElementById('login-section');
+    const registerSection = document.getElementById('register-section');
+    const goToLoginLink = document.getElementById('go-to-login');
+
+    function switchMainTab(tab) {
+        if (tab === 'login') {
+            loginSection.classList.add('form-section--active');
+            registerSection.classList.remove('form-section--active');
+            mainTabButtons[0].classList.add('tabs-main__btn--active');
+            mainTabButtons[1].classList.remove('tabs-main__btn--active');
+        } else {
+            registerSection.classList.add('form-section--active');
+            loginSection.classList.remove('form-section--active');
+            mainTabButtons[1].classList.add('tabs-main__btn--active');
+            mainTabButtons[0].classList.remove('tabs-main__btn--active');
+        }
+    }
+
+    mainTabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tab = btn.dataset.mainTab;
+            switchMainTab(tab);
+        });
+    });
+
+    if (goToLoginLink) {
+        goToLoginLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchMainTab('login');
+        });
+    }
+
+    const loginMethodButtons = document.querySelectorAll('.auth-methods__btn');
+    const loginPasswordForm = document.getElementById('login-password-form');
+    const loginEmailForm = document.getElementById('login-email-form');
+
+    function resetEmailAuth() {
+        document.getElementById('send-code-btn').style.display = 'block';
+        const codeInput = document.getElementById('code-input');
+        if (codeInput) codeInput.value = '';
+    }
+
+    function switchLoginMethod(method) {
+        if (method === 'password') {
+            loginPasswordForm.style.display = 'block';
+            loginEmailForm.style.display = 'none';
+            resetEmailAuth();
+        } else {
+            loginPasswordForm.style.display = 'none';
+            loginEmailForm.style.display = 'block';
+        }
+
+        loginMethodButtons.forEach(btn => {
+            btn.classList.toggle(
+                'auth-methods__btn--active',
+                btn.dataset.loginMethod === method
+            );
+        });
+    }
+
+    loginMethodButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const method = btn.dataset.loginMethod;
+            switchLoginMethod(method);
+        });
+    });
+</script>
+{% endblock %}

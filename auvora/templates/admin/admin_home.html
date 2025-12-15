@@ -1,0 +1,82 @@
+{% extends 'admin_base.html' %}
+{% block title %}Дашборд{% endblock %}
+
+{% block body %}
+<h1 class="page-title">Добро пожаловать, Администратор 👋</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="bi bi-file-earmark-plus"></i></div>
+        <div class="stat-info">
+            <h3>{{ new_listings_today|default:0 }}</h3>
+            <p>Новых объявлений сегодня</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-person-plus"></i></div>
+        <div class="stat-info">
+            <h3>{{ new_users_today|default:0 }}</h3>
+            <p>Новых пользователей</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon yellow"><i class="bi bi-hourglass-split"></i></div>
+        <div class="stat-info">
+            <h3>{{ moderation_listings|default:0 }}</h3>
+            <p>На модерации</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon red"><i class="bi bi-flag"></i></div>
+        <div class="stat-info">
+            <h3>{{ new_complaints|default:0 }}</h3>
+            <p>Новых жалоб</p>
+        </div>
+    </div>
+</div>
+
+<h2 style="margin-bottom: 20px; font-size: 1.3rem;">Быстрые действия</h2>
+<div class="quick-actions">
+    <a href="{% url 'admin-listings' %}?status=moderation" class="action-btn">
+        <i class="bi bi-check-circle"></i>
+        <span>Проверить объявления</span>
+    </a>
+    <a href="{% url 'admin-complaints' %}?status=new" class="action-btn">
+        <i class="bi bi-flag"></i>
+        <span>Обработать жалобы</span>
+    </a>
+    <a href="{% url 'admin-user' %}" class="action-btn">
+        <i class="bi bi-people"></i>
+        <span>Пользователи</span>
+    </a>
+    <a href="{% url 'add-category' %}" class="action-btn">
+        <i class="bi bi-plus-circle"></i>
+        <span>Добавить категорию</span>
+    </a>
+</div>
+
+<h2 style="margin: 30px 0 20px; font-size: 1.3rem;">Общая статистика</h2>
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="bi bi-file-text"></i></div>
+        <div class="stat-info">
+            <h3>{{ total_listings|default:0 }}</h3>
+            <p>Всего объявлений</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-check2-circle"></i></div>
+        <div class="stat-info">
+            <h3>{{ active_listings|default:0 }}</h3>
+            <p>Активных</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+        <div class="stat-info">
+            <h3>{{ total_users|default:0 }}</h3>
+            <p>Пользователей</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

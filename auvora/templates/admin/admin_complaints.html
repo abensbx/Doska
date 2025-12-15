@@ -1,0 +1,82 @@
+{% extends 'admin_base.html' %}
+{% block title %}Жалобы{% endblock %}
+
+{% block body %}
+<h1 class="page-title">Жалобы</h1>
+
+<div class="filters-bar">
+    <select class="form-control" onchange="filterByStatus(this.value)">
+        <option value="new" {% if current_status == 'new' %}selected{% endif %}>Новые</option>
+        <option value="in_progress" {% if current_status == 'in_progress' %}selected{% endif %}>В обработке</option>
+        <option value="resolved" {% if current_status == 'resolved' %}selected{% endif %}>Решённые</option>
+        <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Отклонённые</option>
+        <option value="">Все</option>
+    </select>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Объявление</th>
+            <th>От кого</th>
+            <th>Причина</th>
+            <th>Дата</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in complaints %}
+        <tr>
+            <td>#{{ c.id }}</td>
+            <td>
+                {% if c.listing %}
+                    <a href="{{ c.listing.get_absolute_url }}" style="color: #6366f1;">{{ c.listing.title|truncatechars:25 }}</a>
+                {% else %}
+                    <span style="color: #666;">Удалено</span>
+                {% endif %}
+            </td>
+            <td>{% if c.user %}{{ c.user.email|truncatechars:20 }}{% else %}Аноним{% endif %}</td>
+            <td>{{ c.reason|truncatechars:40 }}</td>
+            <td>{{ c.created_at|date:"d.m.Y H:i" }}</td>
+            <td>
+                <span class="status-badge {% if c.status == 'new' %}new{% elif c.status == 'resolved' %}active{% else %}moderation{% endif %}">
+                    {{ c.get_status_display }}
+                </span>
+            </td>
+            <td>
+                {% if c.status == 'new' or c.status == 'in_progress' %}
+                <form method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="complaint_id" value="{{ c.id }}">
+                    <button type="submit" name="action" value="reject_complaint" class="btn btn-sm btn-outline" title="Отклонить жалобу">
+                        <i class="bi bi-x"></i>
+                    </button>
+                    <button type="submit" name="action" value="hide_listing" class="btn btn-sm btn-danger" title="Скрыть объявление">
+                        <i class="bi bi-eye-slash"></i>
+                    </button>
+                    <button type="submit" name="action" value="block_user" class="btn btn-sm btn-danger" title="Заблокировать автора">
+                        <i class="bi bi-lock"></i>
+                    </button>
+                    <button type="submit" name="action" value="mark_processed" class="btn btn-sm btn-success" title="Обработано">
+                        <i class="bi bi-check"></i>
+                    </button>
+                </form>
+                {% else %}
+                    <span style="color: #666;">—</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align: center; padding: 40px; color: #666;">Жалоб не найдено</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+function filterByStatus(status) {
+    window.location.href = '?status=' + status;
+}
+</script>
+{% endblock %}

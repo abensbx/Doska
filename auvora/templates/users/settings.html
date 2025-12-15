@@ -1,0 +1,15 @@
+{% extends 'profile_base.html' %}
+
+{% block title %}
+Профиль | Настройки
+{% endblock %}
+
+{% block content_profile %}
+    <form action="" method="post">
+        <h2>Сменить имя</h2>
+        {% csrf_token %}
+        <input class="input-add-listings" name="name" type="text" maxlength="30" placeholder="Введите новое имя" required><br>
+        <input type="text" style="display: none;" name="change name">
+        <input class="create-listings-input" type="submit" value="Сменить">
+    </form>
+{% endblock %}

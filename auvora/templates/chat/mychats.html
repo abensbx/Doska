@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Сообщения{% endblock %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'css/chats.css' %}">
+{% endblock %}
+
+{% block main %}
+<div class="chats-page">
+    <div class="chats-header">
+        <h1>Сообщения</h1>
+    </div>
+    
+    {% if chats %}
+    <div class="chats-grid">
+        {% for chat in chats %}
+        <a href="{% url 'chat' listing_id=chat.listing.id %}?buyer={{ chat.buyer.id }}" class="chat-card">
+            <div class="chat-listing-preview">
+                {% if chat.listing.preview %}
+                <img src="/media/{{ chat.listing.preview }}" alt="">
+                {% else %}
+                <div class="no-img">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                    </svg>
+                </div>
+                {% endif %}
+            </div>
+            <div class="chat-info">
+                <div class="chat-user">
+                    <div class="user-avatar">
+                        {% if user == chat.seller %}
+                            {% if chat.buyer.profile.avatar %}
+                            <img src="/media/{{ chat.buyer.profile.avatar }}" alt="">
+                            {% else %}
+                            <span>{{ chat.buyer.profile.name|slice:":1"|upper }}</span>
+                            {% endif %}
+                        {% else %}
+                            {% if chat.seller.profile.avatar %}
+                            <img src="/media/{{ chat.seller.profile.avatar }}" alt="">
+                            {% else %}
+                            <span>{{ chat.seller.profile.name|slice:":1"|upper }}</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name">{% if user == chat.seller %}{{ chat.buyer.profile.name }}{% else %}{{ chat.seller.profile.name }}{% endif %}</span>
+                        <span class="chat-time">{{ chat.last_message|date:"d.m.Y" }}</span>
+                    </div>
+                    {% if chat.unread_count > 0 %}
+                    <span class="unread-badge">{{ chat.unread_count }}</span>
+                    {% endif %}
+                </div>
+                <div class="chat-listing-info">
+                    <span class="listing-title">{{ chat.listing.title|truncatechars:40 }}</span>
+                    <span class="listing-price">{% if chat.listing.is_negotiable %}Договорная{% else %}{{ chat.listing.price|floatformat:0 }} ₽{% endif %}</span>
+                </div>
+                <p class="last-message">{{ chat.last_message_content|default:"Нет сообщений"|truncatechars:60 }}</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+        </svg>
+        <h2>Нет сообщений</h2>
+        <p>Начните общение с продавцом через страницу объявления</p>
+        <a href="{% url 'home' %}" class="btn-browse">Смотреть объявления</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

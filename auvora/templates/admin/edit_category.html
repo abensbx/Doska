@@ -1,0 +1,342 @@
+{% extends 'admin_base.html' %}
+{% block title %}Редактировать категорию{% endblock %}
+
+{% block body %}
+<h1 class="page-title">Редактировать категорию</h1>
+
+<div class="form-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label><i class="bi bi-tag"></i> Название</label>
+            <div class="input-wrap">
+                <i class="bi bi-fonts"></i>
+                {{ form.name }}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label><i class="bi bi-image"></i> Изображение</label>
+            <div class="upload-area" id="uploadArea">
+                <input type="file" name="image" id="imageInput" accept="image/*">
+                <div class="upload-content" id="uploadContent" {% if form.instance.image %}style="display: none;"{% endif %}>
+                    <i class="bi bi-cloud-arrow-up"></i>
+                    <p>Нажмите или перетащите изображение</p>
+                    <span>PNG, JPG до 5MB</span>
+                </div>
+                <div class="preview-wrap" id="previewWrap" {% if not form.instance.image %}style="display: none;"{% endif %}>
+                    <img id="previewImg" src="{% if form.instance.image %}/media/{{ form.instance.image }}{% endif %}" alt="Preview">
+                    <button type="button" class="remove-btn" onclick="removeImage()">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label><i class="bi bi-diagram-3"></i> Родительская категория</label>
+            <div class="select-wrap">
+                <i class="bi bi-folder"></i>
+                {{ form.parent }}
+            </div>
+            <span class="hint">Оставьте пустым для главной категории</span>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i> Сохранить
+            </button>
+            <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+                <i class="bi bi-trash"></i> Удалить
+            </button>
+            <button type="submit" name="del" id="deleteBtn" style="display: none;"></button>
+            <a href="{% url 'admin-categories' %}" class="btn btn-outline">
+                <i class="bi bi-arrow-left"></i> Отмена
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+.form-card {
+    max-width: 500px;
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 16px;
+    padding: 30px;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #E7B29B;
+}
+
+.form-group label i {
+    font-size: 1.1rem;
+}
+
+.input-wrap, .select-wrap {
+    position: relative;
+}
+
+.input-wrap i, .select-wrap i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    font-size: 1.1rem;
+    pointer-events: none;
+}
+
+.input-wrap input, .select-wrap select {
+    width: 100%;
+    padding: 14px 15px 14px 45px;
+    background: #252525;
+    border: 2px solid #333;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.2s;
+    box-sizing: border-box;
+}
+
+.input-wrap input:focus, .select-wrap select:focus {
+    border-color: #E7B29B;
+    background: #2a2a2a;
+}
+
+.input-wrap input::placeholder {
+    color: #555;
+}
+
+.select-wrap select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23888' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+}
+
+.select-wrap select option {
+    background: #1a1a1a;
+    color: #fff;
+    padding: 10px;
+}
+
+.hint {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #666;
+}
+
+/* Upload Area */
+.upload-area {
+    position: relative;
+    border: 2px dashed #333;
+    border-radius: 12px;
+    background: #252525;
+    transition: all 0.3s;
+    overflow: hidden;
+}
+
+.upload-area:hover, .upload-area.drag {
+    border-color: #E7B29B;
+    background: #2a2a2a;
+}
+
+.upload-area input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.upload-content {
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.upload-content i {
+    font-size: 3rem;
+    color: #E7B29B;
+    margin-bottom: 15px;
+    display: block;
+}
+
+.upload-content p {
+    margin: 0 0 5px;
+    color: #fff;
+    font-weight: 500;
+}
+
+.upload-content span {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.preview-wrap {
+    position: relative;
+    padding: 15px;
+}
+
+.preview-wrap img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.remove-btn {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #F14501;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.2s;
+    z-index: 3;
+}
+
+.remove-btn:hover {
+    background: #d63d00;
+    transform: scale(1.1);
+}
+
+/* Buttons */
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #2a2a2a;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    border: none;
+}
+
+.btn-primary {
+    background: #F14501;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: #d63d00;
+}
+
+.btn-danger {
+    background: #dc2626;
+    color: #fff;
+}
+
+.btn-danger:hover {
+    background: #b91c1c;
+}
+
+.btn-outline {
+    background: transparent;
+    color: #888;
+    border: 2px solid #333;
+}
+
+.btn-outline:hover {
+    background: #252525;
+    color: #fff;
+}
+</style>
+
+<script>
+const uploadArea = document.getElementById('uploadArea');
+const imageInput = document.getElementById('imageInput');
+const uploadContent = document.getElementById('uploadContent');
+const previewWrap = document.getElementById('previewWrap');
+const previewImg = document.getElementById('previewImg');
+
+// Drag & drop
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('drag');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('drag');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag');
+    if (e.dataTransfer.files.length) {
+        imageInput.files = e.dataTransfer.files;
+        showPreview(e.dataTransfer.files[0]);
+    }
+});
+
+// File select
+imageInput.addEventListener('change', (e) => {
+    if (e.target.files.length) {
+        showPreview(e.target.files[0]);
+    }
+});
+
+function showPreview(file) {
+    if (!file.type.startsWith('image/')) return;
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        uploadContent.style.display = 'none';
+        previewWrap.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeImage() {
+    imageInput.value = '';
+    previewImg.src = '';
+    uploadContent.style.display = 'block';
+    previewWrap.style.display = 'none';
+}
+
+function confirmDelete() {
+    showModal({
+        title: 'Удалить категорию?',
+        text: 'Это действие нельзя отменить. Все подкатегории также будут удалены.',
+        type: 'danger',
+        confirmText: 'Удалить',
+        onConfirm: () => document.getElementById('deleteBtn').click()
+    });
+}
+</script>
+{% endblock %}

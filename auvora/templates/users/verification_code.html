@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
+    <title>Код подтверждения</title>
+    <style>
+        .wrapper{
+            max-width: 380px;
+            color: black;
+            background-color: white;
+        }
+
+        .verify-code-container{
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .verify-code-container h1{
+            color: rgb(134, 232, 48);
+        }
+        
+        .footer-p{
+            color: #8e8d8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <h2>Ваш код подтверждения</h2>
+        <p>Не сообщайте этот код посторонним. С помощью кода к вашему профилю предоставляется полный доступ.</p>
+        <h3>Если вы не запрашивали этот код или вас просят сообщить этот код, проигнорируйте.</h3>
+        <div class="verify-code-container">
+            <h1>{{ code }}</h1>
+        </div>
+        <div class="footer-p">
+            <p>© Auvora — интернет-сервис по размещению обьявлений.</p>
+        </div>
+    </div>
+</body>
+</html>

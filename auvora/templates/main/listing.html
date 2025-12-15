@@ -1,0 +1,507 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ listing.title }}{% endblock %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'css/listing.css' %}">
+{% endblock %}
+
+{% block main %}
+<div class="listing-page">
+    <!-- Слайдер фото -->
+    <div class="gallery-section">
+        <div class="gallery-slider" id="gallerySlider">
+            <div class="slides-container" id="slidesContainer">
+                {% for p in photos %}
+                <div class="slide">
+                    <img src="/media/{{ p.image }}" alt="{{ listing.title }}" onclick="openLightbox({{ forloop.counter0 }})">
+                </div>
+                {% empty %}
+                <div class="slide no-photo">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                    </svg>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if photos|length > 1 %}
+            <button class="slider-btn prev" onclick="changeSlide(-1)">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                </svg>
+            </button>
+            <button class="slider-btn next" onclick="changeSlide(1)">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                </svg>
+            </button>
+            
+            <div class="slider-dots" id="sliderDots">
+                {% for p in photos %}
+                <span class="dot {% if forloop.first %}active{% endif %}" onclick="goToSlide({{ forloop.counter0 }})"></span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="photo-counter">
+                <span id="currentPhoto">1</span> / {{ photos|length|default:"0" }}
+            </div>
+        </div>
+        
+        {% if photos|length > 1 %}
+        <div class="thumbnails" id="thumbnails">
+            {% for p in photos %}
+            <div class="thumb {% if forloop.first %}active{% endif %}" onclick="goToSlide({{ forloop.counter0 }})">
+                <img src="/media/{{ p.image }}" alt="">
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Информация -->
+    <div class="info-section">
+        <div class="listing-header">
+            <div class="listing-header-top">
+                <h1 class="listing-title">{{ listing.title }}</h1>
+                {% if request.user != listing.user %}
+                <button class="btn-favorite{% if is_favorite %} active{% endif %}" id="favoriteBtn" onclick="toggleFavorite()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" class="favorite-icon">
+                        <path d="{% if is_favorite %}M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z{% else %}M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z{% endif %}"/>
+                    </svg>
+                </button>
+                {% endif %}
+            </div>
+            <p class="listing-price">
+                {% if listing.is_negotiable %}
+                    Договорная
+                {% elif listing.price %}
+                    {{ listing.price|floatformat:0 }} ₽
+                {% else %}
+                    Цена не указана
+                {% endif %}
+            </p>
+        </div>
+        
+        {% if request.user == listing.user %}
+        <div class="status-block status-{{ listing.status }}">
+            <span class="status-icon">
+                {% if listing.status == 'active' %}✓{% elif listing.status == 'moderation' %}⏳{% elif listing.status == 'rejected' %}✕{% else %}📦{% endif %}
+            </span>
+            <span>{% if listing.status == 'active' %}Активно{% elif listing.status == 'moderation' %}На модерации{% elif listing.status == 'rejected' %}Отклонено{% elif listing.status == 'sold' %}Продано{% else %}В архиве{% endif %}</span>
+        </div>
+        {% if listing.status == 'rejected' and listing.rejection_reason %}
+        <div class="rejection-reason">
+            <span class="rejection-title">Причина отклонения:</span>
+            <p>{{ listing.rejection_reason }}</p>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        
+        <div class="info-card">
+            <div class="info-row">
+                <span class="info-label">Категория</span>
+                <span class="info-value">{{ listing.category.name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Город</span>
+                <span class="info-value">{{ listing.city.name|default:"Не указан" }}</span>
+            </div>
+            {% if listing.address %}
+            <div class="info-row">
+                <span class="info-label">Адрес</span>
+                <span class="info-value">{{ listing.address }}</span>
+            </div>
+            {% endif %}
+            <div class="info-row">
+                <span class="info-label">Опубликовано</span>
+                <span class="info-value">{{ listing.created_at|date:"d.m.Y" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Просмотры</span>
+                <span class="info-value">{{ listing.views_count }}</span>
+            </div>
+        </div>
+        
+        <div class="description-card">
+            <h2>Описание</h2>
+            <p>{{ listing.description|linebreaks }}</p>
+        </div>
+        
+        <!-- Продавец -->
+        <div class="seller-card">
+            <a href="{% url 'profile-slug' listing.user.profile.username_slug %}" class="seller-info">
+                <div class="seller-avatar">
+                    {% if listing.user.profile.avatar %}
+                    <img src="/media/{{ listing.user.profile.avatar }}" alt="">
+                    {% else %}
+                    <span>{{ listing.user.profile.name|slice:":1"|upper }}</span>
+                    {% endif %}
+                </div>
+                <div class="seller-details">
+                    <span class="seller-name">{{ listing.user.profile.name }}</span>
+                    <span class="seller-since">На Doska с {{ listing.user.date_joined|date:"Y" }} г.</span>
+                </div>
+            </a>
+            {% if request.user != listing.user and listing.status == 'active' %}
+            <a href="{% url 'chat' listing_id=listing.id %}" class="btn-chat">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+                </svg>
+                Написать
+            </a>
+            {% endif %}
+        </div>
+        
+        <!-- Действия -->
+        <div class="actions-row">
+            {% if request.user == listing.user and listing.status == 'active' %}
+            <button class="btn btn-sold" onclick="showModal('soldModal')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                Отметить как продано
+            </button>
+            {% endif %}
+            {% if request.user.is_admin and request.user != listing.user and listing.status == 'moderation' %}
+            <button class="btn btn-approve" onclick="showModal('approveModal')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                Одобрить
+            </button>
+            {% endif %}
+            {% if request.user == listing.user or request.user.is_admin %}
+            <button class="btn btn-delete" onclick="showModal('deleteModal')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                Удалить
+            </button>
+            {% endif %}
+        </div>
+        
+        {% if listing.status == 'sold' and listing.buyer == request.user and not has_review %}
+        <!-- Форма отзыва для покупателя -->
+        <div class="review-card">
+            <h2>Оставьте отзыв о продавце</h2>
+            <div class="rating-select" id="ratingSelect">
+                {% for i in "12345" %}
+                <span class="star" data-rating="{{ i }}">★</span>
+                {% endfor %}
+            </div>
+            <textarea id="reviewComment" placeholder="Напишите комментарий (необязательно)" maxlength="1000"></textarea>
+            <button class="btn btn-approve" onclick="submitReview()">Отправить отзыв</button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </svg>
+    </button>
+    <div class="lightbox-content" id="lightboxContent">
+        {% for p in photos %}
+        <img src="/media/{{ p.image }}" alt="" class="lightbox-img">
+        {% endfor %}
+    </div>
+    {% if photos|length > 1 %}
+    <button class="lightbox-btn prev" onclick="changeLightboxSlide(-1)">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+        </svg>
+    </button>
+    <button class="lightbox-btn next" onclick="changeLightboxSlide(1)">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+        </svg>
+    </button>
+    {% endif %}
+</div>
+
+
+<!-- Модальные окна -->
+{% if request.user == listing.user and listing.status == 'active' %}
+<div class="modal" id="soldModal">
+    <div class="modal-content">
+        <h3>Отметить как продано?</h3>
+        <p>Выберите покупателя (необязательно)</p>
+        <select id="buyerSelect" class="buyer-select">
+            <option value="">Не указывать</option>
+            {% for chat in chats %}
+            <option value="{{ chat.buyer.id }}">{{ chat.buyer.profile.name }}</option>
+            {% endfor %}
+        </select>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="hideModal('soldModal')">Отмена</button>
+            <button type="button" class="btn btn-sold" onclick="markAsSold()">Продано</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if request.user.is_admin and request.user != listing.user %}
+<div class="modal" id="approveModal">
+    <div class="modal-content">
+        <h3>Одобрить объявление?</h3>
+        <p>Объявление станет видно всем пользователям</p>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="approve" value="1">
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="hideModal('approveModal')">Отмена</button>
+                <button type="submit" class="btn btn-approve">Одобрить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if request.user == listing.user or request.user.is_admin %}
+<div class="modal" id="deleteModal">
+    <div class="modal-content">
+        <h3>Удалить объявление?</h3>
+        {% if request.user == listing.user %}
+        <p>Все чаты по этому объявлению будут удалены</p>
+        {% else %}
+        <p>Это действие нельзя отменить</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="delete" value="1">
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="hideModal('deleteModal')">Отмена</button>
+                <button type="submit" class="btn btn-delete">Удалить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<script>
+// Slider
+let currentSlide = 0;
+const totalSlides = {{ photos|length|default:0 }};
+const slidesContainer = document.getElementById('slidesContainer');
+const dots = document.querySelectorAll('.dot');
+const thumbs = document.querySelectorAll('.thumb');
+const counterEl = document.getElementById('currentPhoto');
+
+// Touch support
+let touchStartX = 0;
+let touchEndX = 0;
+const slider = document.getElementById('gallerySlider');
+
+if (slider) {
+    slider.addEventListener('touchstart', e => {
+        touchStartX = e.changedTouches[0].screenX;
+    }, {passive: true});
+    
+    slider.addEventListener('touchend', e => {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+    }, {passive: true});
+}
+
+function handleSwipe() {
+    const diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 50) {
+        if (diff > 0) changeSlide(1);
+        else changeSlide(-1);
+    }
+}
+
+function changeSlide(dir) {
+    currentSlide += dir;
+    if (currentSlide < 0) currentSlide = totalSlides - 1;
+    if (currentSlide >= totalSlides) currentSlide = 0;
+    updateSlider();
+}
+
+function goToSlide(index) {
+    currentSlide = index;
+    updateSlider();
+}
+
+function updateSlider() {
+    if (slidesContainer) {
+        slidesContainer.style.transform = `translateX(-${currentSlide * 100}%)`;
+    }
+    dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+    thumbs.forEach((t, i) => t.classList.toggle('active', i === currentSlide));
+    if (counterEl) counterEl.textContent = currentSlide + 1;
+}
+
+// Lightbox
+let lightboxSlide = 0;
+const lightbox = document.getElementById('lightbox');
+const lightboxContent = document.getElementById('lightboxContent');
+
+function openLightbox(index) {
+    lightboxSlide = index;
+    updateLightbox();
+    lightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+    lightbox.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+function changeLightboxSlide(dir) {
+    lightboxSlide += dir;
+    if (lightboxSlide < 0) lightboxSlide = totalSlides - 1;
+    if (lightboxSlide >= totalSlides) lightboxSlide = 0;
+    updateLightbox();
+}
+
+function updateLightbox() {
+    if (lightboxContent) {
+        lightboxContent.style.transform = `translateX(-${lightboxSlide * 100}%)`;
+    }
+}
+
+// Lightbox touch
+if (lightboxContent) {
+    lightboxContent.addEventListener('touchstart', e => {
+        touchStartX = e.changedTouches[0].screenX;
+    }, {passive: true});
+    
+    lightboxContent.addEventListener('touchend', e => {
+        touchEndX = e.changedTouches[0].screenX;
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 50) {
+            if (diff > 0) changeLightboxSlide(1);
+            else changeLightboxSlide(-1);
+        }
+    }, {passive: true});
+}
+
+// Close lightbox on escape
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') { changeSlide(-1); changeLightboxSlide(-1); }
+    if (e.key === 'ArrowRight') { changeSlide(1); changeLightboxSlide(1); }
+});
+
+// Modal
+function showModal(id) {
+    document.getElementById(id).classList.add('active');
+}
+function hideModal(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+// Favorite
+function toggleFavorite() {
+    const btn = document.getElementById('favoriteBtn');
+    if (!btn) return;
+    const icon = btn.querySelector('.favorite-icon path');
+    
+    fetch('/favorite/{{ listing.id }}/toggle/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            if (data.is_favorite) {
+                icon.setAttribute('d', 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z');
+                btn.classList.add('active');
+            } else {
+                icon.setAttribute('d', 'M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z');
+                btn.classList.remove('active');
+            }
+        } else {
+            window.location.href = '{% url "auth" %}';
+        }
+    })
+    .catch(() => {
+        window.location.href = '{% url "auth" %}';
+    });
+}
+
+// Mark as sold
+function markAsSold() {
+    const buyerId = document.getElementById('buyerSelect')?.value || '';
+    const formData = new FormData();
+    formData.append('buyer_id', buyerId);
+    
+    fetch('/listing/{{ listing.id }}/mark-sold/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    });
+}
+
+// Review
+let selectedRating = 0;
+const ratingSelect = document.getElementById('ratingSelect');
+if (ratingSelect) {
+    ratingSelect.querySelectorAll('.star').forEach(star => {
+        star.addEventListener('click', () => {
+            selectedRating = parseInt(star.dataset.rating);
+            updateStars();
+        });
+        star.addEventListener('mouseenter', () => {
+            highlightStars(parseInt(star.dataset.rating));
+        });
+    });
+    ratingSelect.addEventListener('mouseleave', () => {
+        updateStars();
+    });
+}
+
+function highlightStars(rating) {
+    document.querySelectorAll('.star').forEach((s, i) => {
+        s.classList.toggle('hover', i < rating);
+    });
+}
+
+function updateStars() {
+    document.querySelectorAll('.star').forEach((s, i) => {
+        s.classList.remove('hover');
+        s.classList.toggle('active', i < selectedRating);
+    });
+}
+
+function submitReview() {
+    if (selectedRating < 1) {
+        alert('Выберите оценку');
+        return;
+    }
+    
+    const comment = document.getElementById('reviewComment')?.value || '';
+    const formData = new FormData();
+    formData.append('rating', selectedRating);
+    formData.append('comment', comment);
+    
+    fetch('/listing/{{ listing.id }}/review/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}

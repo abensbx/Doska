@@ -1,0 +1,88 @@
+{% extends 'admin_base.html' %}
+{% block title %}Города{% endblock %}
+
+{% block body %}
+<h1 class="page-title">Города</h1>
+
+<div class="filters-bar">
+    <input type="text" class="form-control" placeholder="Поиск города..." id="searchCity">
+    <button class="btn btn-primary" onclick="showAddModal()"><i class="bi bi-plus"></i> Добавить город</button>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Регион</th>
+            <th>Объявлений</th>
+            <th>Популярный</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for city in cities %}
+        <tr>
+            <td>#{{ city.id }}</td>
+            <td>{{ city.name }}</td>
+            <td>{{ city.region|default:"-" }}</td>
+            <td>{{ city.listings_count }}</td>
+            <td>
+                {% if city.is_popular %}
+                    <span class="status-badge active">Да</span>
+                {% else %}
+                    <span class="status-badge">Нет</span>
+                {% endif %}
+            </td>
+            <td>
+                <form method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="city_id" value="{{ city.id }}">
+                    <button type="submit" name="action" value="toggle_popular" class="btn btn-sm btn-outline" title="Популярный">
+                        <i class="bi bi-star{% if city.is_popular %}-fill{% endif %}"></i>
+                    </button>
+                    {% if city.listings_count == 0 %}
+                    <button type="submit" name="action" value="delete" class="btn btn-sm btn-danger" title="Удалить">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                    {% endif %}
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align: center; padding: 40px; color: #666;">Городов не найдено</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Modal добавления -->
+<div id="addModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: #1a1a1a; padding: 30px; border-radius: 16px; width: 400px; border: 1px solid #2a2a2a;">
+        <h3 style="margin-bottom: 20px;">Добавить город</h3>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <div class="form-group">
+                <label>Название</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Регион</label>
+                <input type="text" name="region" class="form-control">
+            </div>
+            <div class="form-group">
+                <label><input type="checkbox" name="is_popular"> Популярный</label>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-primary">Добавить</button>
+                <button type="button" class="btn btn-outline" onclick="hideAddModal()">Отмена</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function showAddModal() { document.getElementById('addModal').style.display = 'flex'; }
+function hideAddModal() { document.getElementById('addModal').style.display = 'none'; }
+</script>
+{% endblock %}

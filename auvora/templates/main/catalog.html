@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if category %}{{ category.name }}{% else %}Каталог{% endif %} — Doska{% endblock %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+{% endblock %}
+
+{% block main %}
+<div class="catalog-page">
+    <div class="catalog-header">
+        <h1 class="catalog-title">{% if category %}{{ category.name }}{% else %}Все объявления{% endif %}</h1>
+        <span class="catalog-count">{{ listings.count }} объявлений</span>
+    </div>
+
+    <button class="filters-toggle" onclick="toggleFilters()">
+        <svg viewBox="0 0 24 24"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg>
+        Фильтры
+    </button>
+
+    <div class="catalog-layout">
+        <aside class="filters-sidebar" id="filters-sidebar">
+            <form id="filter-form" class="filters-form">
+                <div class="filter-group">
+                    <label class="filter-label">Поиск</label>
+                    <input type="text" name="q" class="filter-input" placeholder="Название или описание" value="{{ current_filters.q }}">
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Категория</label>
+                    <select name="category" class="filter-select">
+                        <option value="">Все категории</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if current_filters.category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Город</label>
+                    <div class="city-autocomplete">
+                        <input type="text" id="cityInput" class="filter-input" placeholder="Начните вводить..." autocomplete="off" value="{{ current_filters.city_name }}">
+                        <input type="hidden" name="city" id="cityHidden" value="{{ current_filters.city }}">
+                        <div class="city-dropdown" id="cityDropdown"></div>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Цена</label>
+                    <div class="price-inputs">
+                        <input type="number" name="price_min" class="filter-input" placeholder="От" value="{{ current_filters.price_min }}">
+                        <span class="price-sep">—</span>
+                        <input type="number" name="price_max" class="filter-input" placeholder="До" value="{{ current_filters.price_max }}">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Сортировка</label>
+                    <select name="sort" class="filter-select">
+                        <option value="newest" {% if current_filters.sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+                        <option value="price_asc" {% if current_filters.sort == 'price_asc' %}selected{% endif %}>Сначала дешёвые</option>
+                        <option value="price_desc" {% if current_filters.sort == 'price_desc' %}selected{% endif %}>Сначала дорогие</option>
+                        <option value="popular" {% if current_filters.sort == 'popular' %}selected{% endif %}>По популярности</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="filter-btn">Применить</button>
+                <button type="button" class="filter-btn-reset" onclick="resetFilters()">Сбросить</button>
+            </form>
+        </aside>
+
+        <div class="catalog-content">
+            <div id="listings-container" class="listings-grid">
+                {% include 'main/catalog_listings.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const filterForm = document.getElementById('filter-form');
+const listingsContainer = document.getElementById('listings-container');
+
+filterForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    applyFilters();
+});
+
+filterForm.querySelectorAll('select').forEach(select => {
+    select.addEventListener('change', applyFilters);
+});
+
+function applyFilters() {
+    const formData = new FormData(filterForm);
+    const params = new URLSearchParams(formData);
+    
+    for (const [key, value] of [...params.entries()]) {
+        if (!value) params.delete(key);
+    }
+    
+    const newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+    history.pushState({}, '', newUrl);
+    
+    fetch(newUrl, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => response.text())
+    .then(html => {
+        listingsContainer.innerHTML = html;
+        const count = listingsContainer.querySelectorAll('.listing').length;
+        document.querySelector('.catalog-count').textContent = count + ' объявлений';
+    });
+}
+
+function resetFilters() {
+    filterForm.reset();
+    window.location.href = '{% url "catalog-all" %}';
+}
+
+function toggleFilters() {
+    document.getElementById('filters-sidebar').classList.toggle('open');
+}
+
+const cityInput = document.getElementById('cityInput');
+const cityHidden = document.getElementById('cityHidden');
+const cityDropdown = document.getElementById('cityDropdown');
+
+cityInput.addEventListener('input', function() {
+    const query = this.value.trim();
+    if (query.length < 2) {
+        cityDropdown.classList.remove('show');
+        return;
+    }
+    
+    fetch('/api/cities/?q=' + encodeURIComponent(query))
+        .then(r => r.json())
+        .then(data => {
+            if (data.results.length > 0) {
+                cityDropdown.innerHTML = data.results.map(c => 
+                    `<div class="city-option" data-id="${c.id}" data-name="${c.name}">${c.name}</div>`
+                ).join('');
+                cityDropdown.classList.add('show');
+                
+                cityDropdown.querySelectorAll('.city-option').forEach(opt => {
+                    opt.onclick = function() {
+                        cityInput.value = this.dataset.name;
+                        cityHidden.value = this.dataset.id;
+                        cityDropdown.classList.remove('show');
+                        applyFilters();
+                    };
+                });
+            } else {
+                cityDropdown.classList.remove('show');
+            }
+        });
+});
+
+cityInput.addEventListener('blur', function() {
+    setTimeout(() => cityDropdown.classList.remove('show'), 200);
+});
+
+cityInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        cityDropdown.classList.remove('show');
+    }
+});
+
+function clearCity() {
+    cityInput.value = '';
+    cityHidden.value = '';
+    applyFilters();
+}
+
+function toggleFavorite(btn) {
+    const listingId = btn.dataset.listingId;
+    const icon = btn.querySelector('.favorite-icon path');
+    
+    fetch(`/favorite/${listingId}/toggle/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            if (data.is_favorite) {
+                icon.setAttribute('d', 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z');
+                btn.classList.add('active');
+            } else {
+                icon.setAttribute('d', 'M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z');
+                btn.classList.remove('active');
+            }
+        } else {
+            window.location.href = '{% url "auth" %}';
+        }
+    })
+    .catch(() => {
+        window.location.href = '{% url "auth" %}';
+    });
+}
+</script>
+{% endblock %}

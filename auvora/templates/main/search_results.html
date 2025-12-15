@@ -1,0 +1,16 @@
+Результыты поиска
+{% for listing in results %}
+<div class="chat-container">
+    <a href="{{ listing.get_absolute_url }}">
+        <img src="/media/{{ listing.preview }}" alt="">
+        <div class="chat-info">
+            <p>{{ listing.title }}</p>
+            <p>{{ listing.price|floatformat:"0" }} ₽</p>
+            <p>{{ listing.description }}</p>
+            <p>{{ listing.location }}</p>
+        </div>
+    </a>
+</div>
+{% empty %}
+<p>По вашему запросу ничего не найдено</p>
+{% endfor %}
